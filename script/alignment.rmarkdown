@@ -1,0 +1,168 @@
+---
+title: From Contigs to Multiple Sequence Alignment
+execute: 
+  eval: true
+---
+
+```{=html}
+<style>
+    .cell > .cell-output:has(+ .cell-output) {
+        margin-bottom: 0;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .cell > .cell-output + .cell-output {
+        margin-top: 0;
+        padding-top: 0;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+    }
+</style>
+```
+
+```{r}
+#| echo: false
+#| output: false
+library(tidyverse)
+```
+
+
+
+I deliberately didn't load any packages in this script, so that you see at every call, where those functions come from. 
+
+We are going to create a multiple sequence alignment. Depending on what you want to do with your sequence, you will either use you own sequence set only or in addition with curated sequences from others - in most case the GenBank. 
+
+You can download a variety of formats from NCBI GenBank, but many of them don't come with metadata. And it is an **ABSOLUTE PAIN** when you later decide to use those sequence in you work and you have to GO BACK TO GET THOSE METADATA.
+
+A good thing is that there's a file format that comes with the metadata, and I was so lazy that I wrote a function, which takes care of all this messy jobs for me. The format is called INSD, it is one of the download option of NCBI nucleotide query. 
+
+![Do this without selecting any sequences, so it downloads all of them.](/script/assets/ncbi-download-insd.png){width="40%"}
+
+So I get myself a download with 657 sequences, which are returned from this query: `txid192514[organism:exp] cytochrome`. 192514 is the NCBI taxonomy ID for munnopsids, and I filtered very briefly to include "cytochrome" in sequence definition, so I can get all the COI sequences from Munnopsidae on NCBI GenBank.
+
+
+
+```{r}
+ncbi_raw <- zbarc::load_insd("demo/data/sequence/insd/ncbi_munnop_cox.xml")
+ncbi <- ncbi_raw |> 
+    dplyr::filter(INSDSeq_length > 600) # quality control
+```
+
+
+
+Notice that the function reports which files it has loaded. It returns a tibble with information extracted from the node-based XML data format. I also let the function created three fields which could become handy in subsequent work:
+
+- `zbarc.organism_id`: Specimen ID, extracted from source_organism or inherited from zbarc.voucher
+- `zbarc.voucher`: Specimen voucher, extracted from source_specimen_voucher or source_isolate
+- `zbarc.gene`: Locus, (currently) only detecting cytochrome, ⁠18S⁠, ⁠28S⁠, or ⁠16S⁠.
+
+It's optimized for isopodology. If your research field use other conventions, keep an eye on these three fields. ("cytochrome" can also match whatever other string including "cytochrome" so it's not strictly COI. But people only sequence COI for isopods.)
+
+Now we can do a finer selection on which sequence we want to include in our analysis. As I study focus is the subfamily Acanthocopinae, and previous study (Osborn, 2009) showed that they are very close to subfamily Storthyngurinae, so I will include one of them as the outgroup. 
+
+*The choice of the outgroup sequence is actually an informed decision here, after I saw the first few trees. I initially used more than one species from Storthyngurinae, but they are too distant from Acanthocope for COI alignment, so I had a huge polytomy in the Bayesian inference tree. That's why I opt to just one sequence to use as outgroup here.*
+
+
+
+```{r}
+ncbi_target <- ncbi |> 
+    dplyr::filter(stringr::str_detect(INSDSeq_taxonomy, "Acanthocopinae"))
+ncbi_target
+
+ncbi_outgroup <- ncbi |> 
+    dplyr::filter(
+        stringr::str_detect(INSDSeq_taxonomy, "Rectisura"),
+        stringr::str_detect(INSDSeq_organism, "sp\\.", T), # not from those which no species-level identification
+    ) |> 
+    dplyr::group_by(INSDSeq_organism) |>
+    dplyr::slice_head(n = 1) # one sequence from each species
+ncbi_outgroup
+```
+
+
+
+Now we have all sequences from NCBI that we want to include in the analysis. We can then take out the literal sequences in `$INSDSeq_sequence` and turn them into sequence class object in R.
+
+
+
+```{r}
+ncbi_comb <- dplyr::bind_rows(ncbi_target, ncbi_outgroup)
+
+# this is how you turn a literal sequence as character string into ...
+contig_ncbi <- ncbi_comb$INSDSeq_sequence |> 
+    stringr::str_split("") |> # a vector of characters ...
+    ape::as.DNAbin() # and finally into `ape::DNAbin` class
+
+contig_ncbi
+```
+
+
+
+But as you see in the output, the freshly created `DNAbin` sequences do not have appropriate labels.
+
+
+
+```{r}
+names(contig_ncbi)
+```
+
+
+
+Let's extract the accession numbers and give them as labels:
+
+
+
+```{r}
+names(contig_ncbi) <- ncbi_comb$`INSDSeq_primary-accession`
+```
+
+
+
+Now, let's load our contigs and glue it with the NCBI sequencees:
+
+
+
+```{r}
+contig_actcp <- ape::read.FASTA("demo/data/sequence/contig/actcp.fasta")
+contig_comb <- c(contig_actcp, contig_ncbi)
+```
+
+
+
+Since our sequences are all from COI, a protein-coding gene, we need to check if our sequences are free of stop codons. Note that you need to select the correct [genetic code](https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi), which is the table 5 for my lovely isopods.
+
+
+
+```{r}
+zbarc::codon_summary(contig_comb, code = 5)
+```
+
+
+
+As we now have all sequences we need for the analysis, we will align them to produce an alignment. The following step requires local installation of MAFFT to run. You can also align sequences using their web service. 
+
+
+
+```{r}
+#| eval: false
+# Write the contig into FASTA file first
+contig_comb_path <- "demo/data/sequence/contig/combined.fasta"
+ape::write.FASTA(contig_comb, contig_comb_path)
+
+# Call MAFFT
+zbarc::mafft(contig_comb_path, "demo/data/sequence/alignment/combined_mafft.fasta", browse = F)
+```
+
+
+
+If you set `browse=T`, you can also check the sequence alignment in [html](/demo/data/sequence/alignment/combined_mafft_result.html). 
+
+After the alignment, we do a final check on the stop codon again. If everything goes right, all sequences should now share the same reading frame that has no stop codon in it.
+
+
+
+```{r}
+zbarc::codon_summary(ape::read.FASTA("demo/data/sequence/alignment/combined_mafft.fasta"), 5, alignment = T)
+```
+

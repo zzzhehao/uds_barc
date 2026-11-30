@@ -53,7 +53,9 @@ Notice that the function reports which files it has loaded. It returns a tibble 
 
 It's optimized for isopodology. If your research field use other conventions, keep an eye on these three fields. ("cytochrome" can also match whatever other string including "cytochrome" so it's not strictly COI. But people only sequence COI for isopods.)
 
-Now we can do a finer selection on which sequence we want to include in our analysis. As I study focus is the subfamily Acanthocopinae, and previous study (Osborn, 2009) showed that they are very close to subfamily Storthyngurinae, so I will include them as the outgroup. 
+Now we can do a finer selection on which sequence we want to include in our analysis. As I study focus is the subfamily Acanthocopinae, and previous study (Osborn, 2009) showed that they are very close to subfamily Storthyngurinae, so I will include one of them as the outgroup. 
+
+*The choice of the outgroup sequence is actually an informed decision here, after I saw the first few trees. I initially used more than one species from Storthyngurinae, but they are too distant from Acanthocope for COI alignment, so I had a huge polytomy in the Bayesian inference tree. That's why I opt to just one sequence to use as outgroup here.*
 
 ```{r}
 ncbi_target <- ncbi |> 
@@ -63,7 +65,7 @@ ncbi_target
 ncbi_outgroup <- ncbi |> 
     dplyr::filter(
         stringr::str_detect(INSDSeq_taxonomy, "Rectisura"),
-        stringr::str_detect(INSDSeq_organism, "sp\\.", T),
+        stringr::str_detect(INSDSeq_organism, "sp\\.", T), # not from those which no species-level identification
     ) |> 
     dplyr::group_by(INSDSeq_organism) |>
     dplyr::slice_head(n = 1) # one sequence from each species
