@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.6.39">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Zhehao Hu">
+
+<title>From Contigs to Multiple Sequence Alignment – UDS DNA Barcoding Workshop</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-57a92833092fd6dc0d7710b6bdfff9c5.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-57a92833092fd6dc0d7710b6bdfff9c5.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-688b693ccd5c566396ffabe37fe54b20.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-7196a9de18f6c8cec63bbde3bdbad673.min.css" rel="prefetch" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script src="../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<link href="../site_libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="../site_libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">UDS DNA Barcoding Workshop</span>
+    </a>
+  </div>
+        <div class="quarto-navbar-tools tools-end">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+          <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">From Contigs to Multiple Sequence Alignment</h1>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Author</div>
+  <div class="quarto-title-meta-heading">Affiliation</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author"><a href="https://zzzhehao.github.io">Zhehao Hu</a> <a href="mailto:zhehao.hu@senckenberg.de" class="quarto-title-author-email"><i class="bi bi-envelope"></i></a> </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            <a href="https://www.senckenberg.de/de/forschung/institute-uebersicht/sam-senckenberg-am-meer/dzmb/sam-dzmb-sekt-benthische-biogeographie/">
+            Benthic Biogeography, German Centre for Marine Biodiversity Research (DZMB, SaM)
+            </a>
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<style>
+    .cell > .cell-output:has(+ .cell-output) {
+        margin-bottom: 0;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+
+    .cell > .cell-output + .cell-output {
+        margin-top: 0;
+        padding-top: 0;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+    }
+</style>
+<p>I deliberately didn’t load any packages in this script, so that you see at every call, where those functions come from.</p>
+<p>We are going to create a multiple sequence alignment. Depending on what you want to do with your sequence, you will either use you own sequence set only or in addition with curated sequences from others - in most case the GenBank.</p>
+<p>You can download a variety of formats from NCBI GenBank, but many of them don’t come with metadata. And it is an <strong>ABSOLUTE PAIN</strong> when you later decide to use those sequence in you work and you have to GO BACK TO GET THOSE METADATA.</p>
+<p>A good thing is that there’s a file format that comes with the metadata, and I was so lazy that I wrote a function, which takes care of all this messy jobs for me. The format is called INSD, it is one of the download option of NCBI nucleotide query.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../script/assets/ncbi-download-insd.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Do this without selecting any sequences, so it downloads all of them."><img src="../script/assets/ncbi-download-insd.png" class="img-fluid figure-img" style="width:40.0%" alt="Do this without selecting any sequences, so it downloads all of them."></a></p>
+<figcaption>Do this without selecting any sequences, so it downloads all of them.</figcaption>
+</figure>
+</div>
+<p>So I get myself a download with 657 sequences, which are returned from this query: <code>txid192514[organism:exp] cytochrome</code>. 192514 is the NCBI taxonomy ID for munnopsids, and I filtered very briefly to include “cytochrome” in sequence definition, so I can get all the COI sequences from Munnopsidae on NCBI GenBank.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a>ncbi_raw <span class="ot">&lt;-</span> zbarc<span class="sc">::</span><span class="fu">load_insd</span>(<span class="st">"demo/data/sequence/insd/ncbi_munnop_cox.xml"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Loading following XML files: 
+
+demo/data/sequence/insd/ncbi_munnop_cox.xml</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a>ncbi <span class="ot">&lt;-</span> ncbi_raw <span class="sc">|&gt;</span> </span>
+<span id="cb3-2"><a href="#cb3-2"></a>    dplyr<span class="sc">::</span><span class="fu">filter</span>(INSDSeq_length <span class="sc">&gt;</span> <span class="dv">600</span>) <span class="co"># quality control</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Notice that the function reports which files it has loaded. It returns a tibble with information extracted from the node-based XML data format. I also let the function created three fields which could become handy in subsequent work:</p>
+<ul>
+<li><code>zbarc.organism_id</code>: Specimen ID, extracted from source_organism or inherited from zbarc.voucher</li>
+<li><code>zbarc.voucher</code>: Specimen voucher, extracted from source_specimen_voucher or source_isolate</li>
+<li><code>zbarc.gene</code>: Locus, (currently) only detecting cytochrome, ⁠18S⁠, ⁠28S⁠, or ⁠16S⁠.</li>
+</ul>
+<p>It’s optimized for isopodology. If your research field use other conventions, keep an eye on these three fields. (“cytochrome” can also match whatever other string including “cytochrome” so it’s not strictly COI. But people only sequence COI for isopods.)</p>
+<p>Now we can do a finer selection on which sequence we want to include in our analysis. As I study focus is the subfamily Acanthocopinae, and previous study (Osborn, 2009) showed that they are very close to subfamily Storthyngurinae, so I will include one of them as the outgroup.</p>
+<p><em>The choice of the outgroup sequence is actually an informed decision here, after I saw the first few trees. I initially used more than one species from Storthyngurinae, but they are too distant from Acanthocope for COI alignment, so I had a huge polytomy in the Bayesian inference tree. That’s why I opt to just one sequence to use as outgroup here.</em></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1"></a>ncbi_target <span class="ot">&lt;-</span> ncbi <span class="sc">|&gt;</span> </span>
+<span id="cb4-2"><a href="#cb4-2"></a>    dplyr<span class="sc">::</span><span class="fu">filter</span>(stringr<span class="sc">::</span><span class="fu">str_detect</span>(INSDSeq_taxonomy, <span class="st">"Acanthocopinae"</span>))</span>
+<span id="cb4-3"><a href="#cb4-3"></a>ncbi_target</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["INSDSeq_primary-accession"],"name":[1],"type":["chr"],"align":["left"]},{"label":["INSDSeq_sequence"],"name":[2],"type":["chr"],"align":["left"]},{"label":["INSDSeq_length"],"name":[3],"type":["chr"],"align":["left"]},{"label":["INSDSeq_definition"],"name":[4],"type":["chr"],"align":["left"]},{"label":["INSDSeq_organism"],"name":[5],"type":["chr"],"align":["left"]},{"label":["INSDSeq_taxonomy"],"name":[6],"type":["chr"],"align":["left"]},{"label":["source_organism"],"name":[7],"type":["chr"],"align":["left"]},{"label":["source_organelle"],"name":[8],"type":["chr"],"align":["left"]},{"label":["source_mol_type"],"name":[9],"type":["chr"],"align":["left"]},{"label":["source_isolate"],"name":[10],"type":["chr"],"align":["left"]},{"label":["source_geo_loc_name"],"name":[11],"type":["chr"],"align":["left"]},{"label":["source_collection_date"],"name":[12],"type":["chr"],"align":["left"]},{"label":["gene_gene"],"name":[13],"type":["chr"],"align":["left"]},{"label":["CDS_gene"],"name":[14],"type":["chr"],"align":["left"]},{"label":["CDS_codon_start"],"name":[15],"type":["chr"],"align":["left"]},{"label":["CDS_transl_table"],"name":[16],"type":["chr"],"align":["left"]},{"label":["CDS_product"],"name":[17],"type":["chr"],"align":["left"]},{"label":["CDS_protein_id"],"name":[18],"type":["chr"],"align":["left"]},{"label":["CDS_translation"],"name":[19],"type":["chr"],"align":["left"]},{"label":["source_specimen_voucher"],"name":[20],"type":["chr"],"align":["left"]},{"label":["source_collected_by"],"name":[21],"type":["chr"],"align":["left"]},{"label":["source_identified_by"],"name":[22],"type":["chr"],"align":["left"]},{"label":["source_PCR_primers"],"name":[23],"type":["chr"],"align":["left"]},{"label":["source_lat_lon"],"name":[24],"type":["chr"],"align":["left"]},{"label":["source_isolation_source"],"name":[25],"type":["chr"],"align":["left"]},{"label":["source_bio_material"],"name":[26],"type":["chr"],"align":["left"]},{"label":["source_note"],"name":[27],"type":["chr"],"align":["left"]},{"label":["misc_feature_gene"],"name":[28],"type":["chr"],"align":["left"]},{"label":["misc_feature_note"],"name":[29],"type":["chr"],"align":["left"]},{"label":["Ref_authors"],"name":[30],"type":["chr"],"align":["left"]},{"label":["Ref_title"],"name":[31],"type":["chr"],"align":["left"]},{"label":["Ref_journal"],"name":[32],"type":["chr"],"align":["left"]},{"label":["zbarc.voucher"],"name":[33],"type":["chr"],"align":["left"]},{"label":["zbarc.organism_id"],"name":[34],"type":["chr"],"align":["left"]},{"label":["zbarc.gene"],"name":[35],"type":["chr"],"align":["left"]}],"data":[{"1":"EF682286","2":"acactttatttcttattctcagcttggtctggctgccttggggccagattaagagttttaatccgtgctgagctctcccagccagggaccttactaggttctgaccagctctataacgtccttgtgacagctcatgcctttgttataattttcttcatggttataccggctataatcggtggttttgggaactggctccttcctttaatgctaggcgctcctgatatagctttcccccgtataaataatctcagcttctggctccttcctccatctttaacattgttactcctaagaggattagttgagagcggggcaggcacaggttgaactgtttaccctcctttggcctcctctatttcacacaggggcccgtccgtggacttggcaatcttttccttacacttagcgggggcttcctccatcttaggttcaattaactttatctccacaattttaaacatgcgcgcccccgggatgtctctggataaaattcctttattcgtttgagctgttcttgtgactgctgttctcctccttctttcacttcctgtgctagcaggcgctattaccatgctcctcacagatcgcaacttaaacacctctttttttgatcctgcagggggtggggatcctattttataccagcacctcttc","3":"657","4":"Acanthocope sp. MB H2 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope sp. MB H2","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope sp. MB H2","8":"mitochondrion","9":"genomic DNA","10":"H2","11":"NA","12":"NA","13":"COI","14":"COI","15":"1","16":"5","17":"cytochrome oxidase subunit I","18":"ABW71657.1","19":"TLYFLFSAWSGCLGASLSVLIRAELSQPGTLLGSDQLYNVLVTAHAFVMIFFMVMPAMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLLSGLVESGAGTGWTVYPPLASSISHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMSLDKIPLFVWAVLVTAVLLLLSLPVLAGAITMLLTDRNLNTSFFDPAGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"amplified with modified fulmar/barcoding primers","28":"NA","29":"NA","30":"Osborn,K.J.","31":"Relationships within the Munnopsidae (Crustacea, Isopoda, Asellota) based on three genes","32":"Zool. Scr. 38 (6), 617-635 (2009)","33":"H2","34":"Acanthocope sp. MB H2","35":"cytochrome"},{"1":"EF682285","2":"accttatattttatttttggagcttgagcaggctgtgtcgggactagcctaagcctcctcatccgcctggaacttggccaacctggcacctttctaggcagggatcaagtatataatgttatcgtcaccgcccacgccttcgtaataattttttttatggttataccaattatgatcggagggttcggtaactgacttgtaccgctaataatcggagccccagatatagctttcccccggcttaacaacctgagtttctgacttctgcccccatcccttactttattgctccttagtagcgtggttgaaagagaggctggaactggatgaacagtctaccctcctttatctctatcccttgcccacagcggcccttcaattgatctggccatcttttctctccacttagcaggagcttcctcaattctaggagctattaactttatctgcactattttaaacatgcgggccccaggcacaacactagacaaactcccgctatttgtgtgatctatttttattaccacaatccttcttctgctatcccttccagttcttgccggagcaatcacaatactcctcactgatcgaaaccttaacacgtcattctttgaccccagggggggcggtgaccccatcctctaccaacacctgttc","3":"657","4":"Acanthocope galathea isolate G2 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"G2","11":"NA","12":"NA","13":"COI","14":"COI","15":"1","16":"5","17":"cytochrome oxidase subunit I","18":"ABW71656.1","19":"TLYFIFGAWAGCVGTSLSLLIRLELGQPGTFLGSDQVYNVIVTAHAFVMIFFMVMPIMIGGFGNWLVPLMIGAPDMAFPRLNNLSFWLLPPSLTLLLLSSVVESEAGTGWTVYPPLSLSLAHSGPSIDLAIFSLHLAGASSILGAINFICTILNMRAPGTTLDKLPLFVWSIFITTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"amplified with modified fulmar/barcoding primers","28":"NA","29":"NA","30":"Osborn,K.J.","31":"Relationships within the Munnopsidae (Crustacea, Isopoda, Asellota) based on three genes","32":"Zool. Scr. 38 (6), 617-635 (2009)","33":"G2","34":"Acanthocope galatheae G2","35":"cytochrome"},{"1":"MG721983","2":"cattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcacacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcaggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"656","4":"Acanthocope galatheae isolate VTMup32 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup32","11":"NA","12":"NA","13":"COI","14":"COI","15":"3","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68193.1","19":"LYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup32","34":"Acanthocope galatheae VTMup32","35":"cytochrome"},{"1":"MG721982","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcacacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcaggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup34 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup34","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68192.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup34","34":"Acanthocope galatheae VTMup34","35":"cytochrome"},{"1":"MG721981","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcacacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcaggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup33 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup33","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68191.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup33","34":"Acanthocope galatheae VTMup33","35":"cytochrome"},{"1":"MG721980","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcacacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcaggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup26 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup26","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68190.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup26","34":"Acanthocope galatheae VTMup26","35":"cytochrome"},{"1":"MG721979","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcacacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcaggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup19 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup19","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68189.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup19","34":"Acanthocope galatheae VTMup19","35":"cytochrome"},{"1":"MG721978","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcacacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcgggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup38 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup38","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68188.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup38","34":"Acanthocope galatheae VTMup38","35":"cytochrome"},{"1":"MG721977","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcacacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcgggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup24 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup24","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68187.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup24","34":"Acanthocope galatheae VTMup24","35":"cytochrome"},{"1":"MG721976","2":"aaagatattgggacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcacacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcgggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattttgattttttggtc","3":"682","4":"Acanthocope galatheae isolate VTMup23 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup23","11":"NA","12":"NA","13":"COI","14":"COI","15":"1","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68186.1","19":"KDIGTLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLFWFFG","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup23","34":"Acanthocope galatheae VTMup23","35":"cytochrome"},{"1":"MG721975","2":"ataaagatattgggacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcacacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcgggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattttgattttttggtca","3":"685","4":"Acanthocope galatheae isolate VTMup21 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup21","11":"NA","12":"NA","13":"COI","14":"COI","15":"3","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68185.1","19":"KDIGTLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLFWFFG","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup21","34":"Acanthocope galatheae VTMup21","35":"cytochrome"},{"1":"MG721974","2":"aaagatattgggacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcgcacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcaggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattttgattttttggtcac","3":"684","4":"Acanthocope galatheae isolate VTMup30 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup30","11":"NA","12":"NA","13":"COI","14":"COI","15":"1","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68184.1","19":"KDIGTLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLFWFFGH","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup30","34":"Acanthocope galatheae VTMup30","35":"cytochrome"},{"1":"MG721973","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcacacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattgactcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcaggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup20 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup20","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68183.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup20","34":"Acanthocope galatheae VTMup20","35":"cytochrome"},{"1":"MG721972","2":"gtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcacacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtctaccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcaggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattttgattttttggt","3":"623","4":"Acanthocope galatheae isolate VTMup37 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup37","11":"NA","12":"NA","13":"COI","14":"COI","15":"3","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68182.1","19":"LSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLFWFFG","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup37","34":"Acanthocope galatheae VTMup37","35":"cytochrome"},{"1":"MG721971","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcgcacgcttttgtcatgattttttttatggttatgcctgtgataattggcggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttgaacagtataccctcctctctccagaaacctcgcgcacagtggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtgacaactattttgttactactttcgttgccagttttagcaggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup25 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup25","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68181.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup25","34":"Acanthocope galatheae VTMup25","35":"cytochrome"},{"1":"MG721970","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcgcacgcttttgtcatgattttttttatggttatgcctgtgataattgggggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatacgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtaacaactattttgttactcctttcgttaccagttttagcaggtgcaattactatgcttctaacagaccgtaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup42 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup42","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68180.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup42","34":"Acanthocope galatheae VTMup42","35":"cytochrome"},{"1":"MG721969","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcgcacgcttttgtcatgattttttttatggttatgcctgtgataattgggggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatacgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtaacaactattttgttactcctttcgttaccagttttagcaggtgcaattactatgcttctaacagaccgtaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup40 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup40","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68179.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup40","34":"Acanthocope galatheae VTMup40","35":"cytochrome"},{"1":"MG721968","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcgcacgcttttgtcatgattttttttatggttatgcctgtgataattgggggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatacgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtaacaactattttgttactcctttcgttaccagttttagcaggtgcaattactatgcttctaacagaccgtaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup36 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup36","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68178.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup36","34":"Acanthocope galatheae VTMup36","35":"cytochrome"},{"1":"MG721967","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcgcacgcttttgtcatgattttttttatggttatgcctgtgataattgggggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatacgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtaacaactattttgttactcctttcgttaccagttttagcaggtgcaattactatgcttctaacagaccgtaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup28 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup28","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68177.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup28","34":"Acanthocope galatheae VTMup28","35":"cytochrome"},{"1":"MG721966","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcgcacgcttttgtcatgattttttttatggttatgcctgtgataattgggggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatacgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtaacaactattttgttactcctttcgttaccagttttagcaggtgcaattactatgcttctaacagaccgtaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup22 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup22","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68176.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup22","34":"Acanthocope galatheae VTMup22","35":"cytochrome"},{"1":"MG721965","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtctgaccagctgtacaacgtggttgtaactgcgcacgcttttgtcatgattttttttatggttatgcctgtgataattgggggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatacgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtaacaactattttgttactcctttcgttaccagttttagcaggtgcaattactatgcttctaacagaccgtaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup39 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup39","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68175.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup39","34":"Acanthocope galatheae VTMup39","35":"cytochrome"},{"1":"MG721964","2":"gacattatattttatttttgggacttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcgcacgcttttgtcatgattttttttatggttatgcctgtgataattgggggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatacgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtaacaactattttgttactcctttcgttaccagttttagcaggtgcaattactatgcttctaacagaccgtaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup35 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup35","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68174.1","19":"TLYFIFGTWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup35","34":"Acanthocope galatheae VTMup35","35":"cytochrome"},{"1":"MG721963","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcgcacgcttttgtcatgattttttttatggttatgcctgtgataattgggggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttggacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatacgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtaacaactattttgttactcctttcgttaccagttttagcgggtgcaattactatgcttctaacagaccgtaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup29 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup29","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68173.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup29","34":"Acanthocope galatheae VTMup29","35":"cytochrome"},{"1":"MG721962","2":"gacattatattttatttttggggcttgggcagggagggtcgggacaagtctcagaatcttaattcgggcagagttaggccaacctgggagacttctagggtcagaccagctgtacaacgtggttgtaactgcgcacgcttttgtcatgattttttttatggttatgcctgtgataattgggggtttcggaaattggctcctgcctttaatgttaggggcgccagacatggctttccctcgtatgaacaatcttagcttttgattactgcccccatcattaacacttcttcttataagagggcttgtagaaaggggggccggcacaggttgaacagtataccctcctctctccagaaacctcgcgcacaggggcccgtctgtagacctggcaattttttccttgcacttagcaggagcctcttctattttagggtctattaattttatttctactattttaaacatacgagcccccggcataactttcgataaaatcccccttttcgtatggtcagtctttgtaacaactattttgttactcctttcgttaccagttttagcaggtgcaattactatgcttctaacagaccgtaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacatttattt","3":"658","4":"Acanthocope galatheae isolate VTMup27 cytochrome oxidase subunit I (COI) gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"VTMup27","11":"NA","12":"NA","13":"COI","14":"COI","15":"2","16":"5","17":"cytochrome oxidase subunit I","18":"AWX68172.1","19":"TLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQHLF","20":"NA","21":"NA","22":"NA","23":"NA","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Bober,S.;Brix,S.;Riehl,T.;Schwentner,M.;Brandt,A.","31":"Does the Mid-Atlantic Ridge affect the distribution of abyssal benthic crustaceans across the Atlantic Ocean?","32":"Deep Sea Res. Part II Top. Stud. Oceanogr. 148, 91-104 (2018)","33":"VTMup27","34":"Acanthocope galatheae VTMup27","35":"cytochrome"},{"1":"KJ736111","2":"gggacattatattttatttttggggcttgggctgggagggtcggaacaagtctcagaatcttaattcgggcagagttgggccaacctgggagacttctagggtcagaccagttatacaacgtggttgtgactgcgcacgcttttgttataattttttttatggttatgcctgttataatcgggggtttcggaaattggcttctgcccttaatgttaggggcccccgacatggctttccctcgtataaacaatcttagcttttgattactgcccccatcattaacgcttcttcttataagggggcttgtagaaagaggggccggcacaggttggacagtctaccccccgctctccagaaaccttgcgcataggggcccgtctgtagacttggcaattttttccttacacttggcaggtgcctcttctattttagggtctattaattttatttctactattttaaacatacgagcccccggcataactttcgataaaatcccccttttcgtgtggtcagtctttgtgacaactattttactcctcctttcgttgccagttttagcaggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccctagagggggtggagaccctattttatatcaacatt","3":"655","4":"Acanthocope galatheae isolate NB-Iso454 cytochrome oxidase subunit 1 gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"NB-Iso454","11":"Pacific Ocean: CCZ","12":"2012","13":"NA","14":"NA","15":"1","16":"5","17":"cytochrome oxidase subunit 1","18":"AJQ23024.1","19":"GTLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQH","20":"NA","21":"NA","22":"NA","23":"fwd_name: lco1490, fwd_seq: ggtcaacaaatcataaagatattgg, rev_name: hco2198, rev_seq: taaacttcagggtgaccaaaaaatca","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Janssen,A.;Kaiser,S.;Meissner,K.;Brenke,N.;Menot,L.;Martinez Arbizu,P.","31":"A Reverse Taxonomic Approach to Assess Macrofaunal Distribution Patterns in Abyssal Pacific Polymetallic Nodule Fields","32":"PLoS ONE 10 (2), E0117790 (2015)","33":"NB-Iso454","34":"Acanthocope galatheae NB-Iso454","35":"cytochrome"},{"1":"KJ736109","2":"gggacattatattttatttttggggcttgggctgggagggtcggaacaagtctcagaatcttaattcgggcagagttgggccaacctgggagacttctagggtcagaccagttatacaacgtggttgtgactgcgcacgcttttgttataattttttttatggttatgcctgttataatcgggggtttcggaaattggcttctgcccttaatgttaggggcccccgacatggctttccctcgtataaacaatcttagcttttgattactgcccccatcattaacgcttcttcttataagggggcttgtagaaagaggggccggcacaggttggacagtctaccccccgctctccagaaaccttgcgcataggggcccgtctgtagacttggcaattttttccttacacttggcaggtgcctcttctattttagggtctattaattttatttctactattttaaacatacgagcccccggcataactttcgataaaatcccccttttcgtgtggtcagtctttgtgacaactattttacttctcctttcgttgccagttttagcaggtgcaattactatgcttctaacagaccggaatttaaacacctctttttttgaccctagagggggtggagaccctattttatatcaacatt","3":"655","4":"Acanthocope galatheae isolate NB-Iso245 cytochrome oxidase subunit 1 gene, partial cds; mitochondrial","5":"Acanthocope galatheae","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope galatheae","8":"mitochondrion","9":"genomic DNA","10":"NB-Iso245","11":"Pacific Ocean: CCZ","12":"2012","13":"NA","14":"NA","15":"1","16":"5","17":"cytochrome oxidase subunit 1","18":"AJQ23022.1","19":"GTLYFIFGAWAGSVGTSLSILIRAELGQPGSLLGSDQLYNVVVTAHAFVMIFFMVMPVMIGGFGNWLLPLMLGAPDMAFPRMNNLSFWLLPPSLTLLLMSGLVESGAGTGWTVYPPLSSNLAHSGPSVDLAIFSLHLAGASSILGSINFISTILNMRAPGMTFDKIPLFVWSVFVTTILLLLSLPVLAGAITMLLTDRNLNTSFFDPSGGGDPILYQH","20":"NA","21":"NA","22":"NA","23":"fwd_name: lco1490, fwd_seq: ggtcaacaaatcataaagatattgg, rev_name: hco2198, rev_seq: taaacttcagggtgaccaaaaaatca","24":"NA","25":"NA","26":"NA","27":"NA","28":"NA","29":"NA","30":"Janssen,A.;Kaiser,S.;Meissner,K.;Brenke,N.;Menot,L.;Martinez Arbizu,P.","31":"A Reverse Taxonomic Approach to Assess Macrofaunal Distribution Patterns in Abyssal Pacific Polymetallic Nodule Fields","32":"PLoS ONE 10 (2), E0117790 (2015)","33":"NB-Iso245","34":"Acanthocope galatheae NB-Iso245","35":"cytochrome"},{"1":"MW072747","2":"gacattatattttatttttggggcttgagcggggagggtcgggacaagtctcagtatcttaattcgggcagagttgggtcaacctggaagacttctagggtcagaccagctatacaacgtggttgtgactgcgcacgcttttgtcataattttttttatggttatgcctgttataatcgggggtttcggaaattggcttctgcccttaatgttaggggccccagatatggctttccctcgtataaacaatcttagcttttgattactgcccccatcattaacgcttcttcttataagagggcttgtagaaagaggggctggcacaggttggacagtctaccctccgctctccagaaacctcgcgcataggggcccgtctgtagacctggcaattttttccttgcacttggcaggcgcctcttctattttagggtctattaattttatttctactattttaaacatgcgagccccgggcataactttcgataaaatcccccttttcgtgtggtcagtttttgtaacaactattttactcctcctttcgttgccagttttagcaggtgcaattactatacttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttatatcaacattta","3":"655","4":"UNVERIFIED: Acanthocope cf. galatheae DSB_1446 cytochrome oxidase subunit 1-like (COI) gene, partial sequence; mitochondrial","5":"Acanthocope cf. galatheae DSB_1446","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope cf. galatheae DSB_1446","8":"mitochondrion","9":"genomic DNA","10":"NA","11":"Pacific Ocean: Northeastern Equatorial Pacific, between Clarion and the Clipperton Fracture Zones","12":"21-Apr-2015","13":"COI","14":"NA","15":"NA","16":"NA","17":"NA","18":"NA","19":"NA","20":"DSB_1446","21":"NA","22":"M. Malyutina","23":"fwd_seq: gmatagtaggmacrgcyctna, rev_seq: ycctgtgaatagggggaatc","24":"18.746 N 128.366 W","25":"NA","26":"NA","27":"NA","28":"COI","29":"similar to cytochrome oxidase subunit 1","30":"Brix,S.;Osborn,K.J.;Kaiser,S.;Truskey,S.B.;Schnurr,S.M.;Brenke,N.;Malyutina,M.;Martinez Arbizu,P.","31":"Adult life strategy affects distribution patterns in abyssal isopods-implications for conservation in Pacific nodule areas","32":"Biogeosciences 17 (23), 6163-6184 (2020)","33":"DSB_1446","34":"Acanthocope cf. galatheae DSB_1446","35":"cytochrome"},{"1":"MW072740","2":"gacattatattttatttttggggcttgggcggggagggttggaacaagtctcagaatcttaattcgggcagagttgggccaacctggaagacttctagggtcagaccagctatacaacgtggttgttactgcgcacgcttttgtcataattttttttatggttatgcctgttataatcgggggtttcggaaattggcttctgcccttaatgttaggggccccagacatggctttccctcgtataaacaatcttagcttttgattactacccccatcattaacgcttcttcttataagagggcttgtagaaagaggggccggaacaggttggacagtctaccctccactctccagaaacctcgcgcataggggcccgtctgtagacctggcaattttttccttacacttggcaggtgcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccctggcataactttcgataaaatcccccttttcgtgtggtcagtctttgtgacaactattttactcctcctttcgttgccagttttagcaggtgcaattactatacttctaacagaccggaatttaaacacctctttttttgaccccagagggggaggagaccccattttataccaacattta","3":"655","4":"UNVERIFIED: Acanthocope cf. galatheae DSB_1479 cytochrome oxidase subunit 1-like (COI) gene, partial sequence; mitochondrial","5":"Acanthocope cf. galatheae DSB_1479","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope cf. galatheae DSB_1479","8":"mitochondrion","9":"genomic DNA","10":"NA","11":"Pacific Ocean: Northeastern Equatorial Pacific, between Clarion and the Clipperton Fracture Zones","12":"22-Apr-2015","13":"COI","14":"NA","15":"NA","16":"NA","17":"NA","18":"NA","19":"NA","20":"DSB_1479","21":"NA","22":"M. Malyutina","23":"fwd_seq: gmatagtaggmacrgcyctna, rev_seq: ycctgtgaatagggggaatc","24":"18.8108 N 128.379 W","25":"NA","26":"NA","27":"NA","28":"COI","29":"similar to cytochrome oxidase subunit 1","30":"Brix,S.;Osborn,K.J.;Kaiser,S.;Truskey,S.B.;Schnurr,S.M.;Brenke,N.;Malyutina,M.;Martinez Arbizu,P.","31":"Adult life strategy affects distribution patterns in abyssal isopods-implications for conservation in Pacific nodule areas","32":"Biogeosciences 17 (23), 6163-6184 (2020)","33":"DSB_1479","34":"Acanthocope cf. galatheae DSB_1479","35":"cytochrome"},{"1":"MW072732","2":"gacattatattttatttttggggcttgggcggggagggttggaacaagtctcagaatcttaattcgggcagagttgggccaacctggaagacttctagggtcagaccagctatacaacgtggttgtgactgcgcacgcttttgtcataattttttttatggttatgcctgttataatcgggggtttcggaaattggcttctgcccttaatgttaggggctccagacatggctttccctcgtataaacaatcttagcttttgattactacccccatcattaacgcttcttcttataagagggcttgtagaaagaggggccggaacaggttggacagtctaccctccgctctccagaaaccttgcgcataggggcccgtctgtagacctggcaattttttccttacacctggcaggtgcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccctggcataactttcgataaaatcccccttttcgtgtggtcagtctttgtgacaactattttactcctcctttcgttgccagttttagcaggtgcaattactatacttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacattta","3":"655","4":"UNVERIFIED: Acanthocope cf. galatheae DSB_1445 cytochrome oxidase subunit 1-like (COI) gene, partial sequence; mitochondrial","5":"Acanthocope cf. galatheae DSB_1445","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope cf. galatheae DSB_1445","8":"mitochondrion","9":"genomic DNA","10":"NA","11":"Pacific Ocean: Northeastern Equatorial Pacific, between Clarion and the Clipperton Fracture Zones","12":"21-Apr-2015","13":"COI","14":"NA","15":"NA","16":"NA","17":"NA","18":"NA","19":"NA","20":"DSB_1445","21":"NA","22":"M. Malyutina","23":"fwd_seq: gmatagtaggmacrgcyctna, rev_seq: ycctgtgaatagggggaatc","24":"18.746 N 128.366 W","25":"NA","26":"NA","27":"NA","28":"COI","29":"similar to cytochrome oxidase subunit 1","30":"Brix,S.;Osborn,K.J.;Kaiser,S.;Truskey,S.B.;Schnurr,S.M.;Brenke,N.;Malyutina,M.;Martinez Arbizu,P.","31":"Adult life strategy affects distribution patterns in abyssal isopods-implications for conservation in Pacific nodule areas","32":"Biogeosciences 17 (23), 6163-6184 (2020)","33":"DSB_1445","34":"Acanthocope cf. galatheae DSB_1445","35":"cytochrome"},{"1":"MW072702","2":"gacattatattttatttttggggcttgggcggggagggttggaacaagtctcagaatcttaattcgggcagagttgggccaacctggaagacttctagggtcagaccagctatacaacgtggttgtgactgcgcacgcttttgtcataattttttttatggttatgcctgttataatcgggggtttcggaaattggcttctgcccttaatgttaggggtcccagacatggctttccctcgtataaacaatcttagcttttgattactacccccatcattaacgcttcttcttataagagggcttgtagaaagaggggccggaacaggttggacagtctaccctccgctctccagaaacctcgcgcataggggcccgtctgtagacctggcaattttttccttacacttggcaggtgcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccctggcataactttcgataaaatcccccttttcgtgtggtcagtctttgtgacaactattttactcctcctttcgttgccagttttagcaggtgcaattactatacttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacattta","3":"655","4":"UNVERIFIED: Acanthocope cf. galatheae DSB_1447 cytochrome oxidase subunit 1-like (COI) gene, partial sequence; mitochondrial","5":"Acanthocope cf. galatheae DSB_1447","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope cf. galatheae DSB_1447","8":"mitochondrion","9":"genomic DNA","10":"NA","11":"Pacific Ocean: Northeastern Equatorial Pacific, between Clarion and the Clipperton Fracture Zones","12":"21-Apr-2015","13":"COI","14":"NA","15":"NA","16":"NA","17":"NA","18":"NA","19":"NA","20":"DSB_1447","21":"NA","22":"M. Malyutina","23":"fwd_seq: gmatagtaggmacrgcyctna, rev_seq: ycctgtgaatagggggaatc","24":"18.746 N 128.366 W","25":"NA","26":"NA","27":"NA","28":"COI","29":"similar to cytochrome oxidase subunit 1","30":"Brix,S.;Osborn,K.J.;Kaiser,S.;Truskey,S.B.;Schnurr,S.M.;Brenke,N.;Malyutina,M.;Martinez Arbizu,P.","31":"Adult life strategy affects distribution patterns in abyssal isopods-implications for conservation in Pacific nodule areas","32":"Biogeosciences 17 (23), 6163-6184 (2020)","33":"DSB_1447","34":"Acanthocope cf. galatheae DSB_1447","35":"cytochrome"},{"1":"MW072692","2":"gacattatattttatttttggggcttgggcggggagggttggaacaagtctcagaatcttaattcgggcagagttgggccaacctgggagacttctagggtcagaccagctatacaacgtggttgtgactgcgcacgcttttgtcataattttttttatggttatgcctgttataatcgggggtttcggaaattggcttctgcccttaatgttaggggccccagacatggctttccctcgtataaacaatcttagcttttgattactacccccatcattaacgcttcttcttataagagggcttgtagaaagaggggccggaacaggttggacagtctaccctccgctctccagaaacctcgcgcataggggcccgtctgtagacctggcaattttttccttacacttggcaggtgcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccctggcataactttcgataaaatcccccttttcgtgtggtcagtctttgtgacaactattttactcctcctttcgttgccagttttagcaggtgcaattactatacttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacattta","3":"655","4":"UNVERIFIED: Acanthocope cf. galatheae DSB_1649 cytochrome oxidase subunit 1-like (COI) gene, partial sequence; mitochondrial","5":"Acanthocope cf. galatheae DSB_1649","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope cf. galatheae DSB_1649","8":"mitochondrion","9":"genomic DNA","10":"NA","11":"Pacific Ocean: Northeastern Equatorial Pacific, between Clarion and the Clipperton Fracture Zones","12":"22-Apr-2015","13":"COI","14":"NA","15":"NA","16":"NA","17":"NA","18":"NA","19":"NA","20":"DSB_1649","21":"NA","22":"M. Malyutina","23":"fwd_seq: gmatagtaggmacrgcyctna, rev_seq: ycctgtgaatagggggaatc","24":"18.8108 N 128.379 W","25":"NA","26":"NA","27":"NA","28":"COI","29":"similar to cytochrome oxidase subunit 1","30":"Brix,S.;Osborn,K.J.;Kaiser,S.;Truskey,S.B.;Schnurr,S.M.;Brenke,N.;Malyutina,M.;Martinez Arbizu,P.","31":"Adult life strategy affects distribution patterns in abyssal isopods-implications for conservation in Pacific nodule areas","32":"Biogeosciences 17 (23), 6163-6184 (2020)","33":"DSB_1649","34":"Acanthocope cf. galatheae DSB_1649","35":"cytochrome"},{"1":"MW072665","2":"gacattatattttatttttggggcttgggcggggagggttggaacaagtctcagaatcttaattcgggcagagttgggccaacctggaagacttctaggatcagaccagctatacaacgtggttgtgactgcgcacgcttttgtcataattttttttatggttatgcctgttataatcgggggtttcggaaattggcttctgcccttaatgttaggggccccagacatggctttccctcgtataaacaatcttagcttttgattactacccccatcattaacgcttcttcttataagagggcttgtagaaagaggggccggaacaggttggacagtctaccctccgctctccagaaaccttgcgcataggggcccgtctgtagacctggcaattttttccttacacttggcaggtgcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccctggcataactttcgataaaatcccccttttcgtgtggtcagtctttgtgacaactattttactcctcctttcgttgccagttttagcaggtgcaattactatacttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacattta","3":"655","4":"UNVERIFIED: Acanthocope cf. galatheae DSB_1657 cytochrome oxidase subunit 1-like (COI) gene, partial sequence; mitochondrial","5":"Acanthocope cf. galatheae DSB_1657","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope cf. galatheae DSB_1657","8":"mitochondrion","9":"genomic DNA","10":"NA","11":"Pacific Ocean: Northeastern Equatorial Pacific, between Clarion and the Clipperton Fracture Zones","12":"22-Apr-2015","13":"COI","14":"NA","15":"NA","16":"NA","17":"NA","18":"NA","19":"NA","20":"DSB_1657","21":"NA","22":"M. Malyutina","23":"fwd_seq: gmatagtaggmacrgcyctna, rev_seq: ycctgtgaatagggggaatc","24":"18.8108 N 128.379 W","25":"NA","26":"NA","27":"NA","28":"COI","29":"similar to cytochrome oxidase subunit 1","30":"Brix,S.;Osborn,K.J.;Kaiser,S.;Truskey,S.B.;Schnurr,S.M.;Brenke,N.;Malyutina,M.;Martinez Arbizu,P.","31":"Adult life strategy affects distribution patterns in abyssal isopods-implications for conservation in Pacific nodule areas","32":"Biogeosciences 17 (23), 6163-6184 (2020)","33":"DSB_1657","34":"Acanthocope cf. galatheae DSB_1657","35":"cytochrome"},{"1":"MW072522","2":"gacattatattttatttttggggcttgggcggggagggttggaacaagtctcagaatcttaattcgggcagagttgggccaacctggaagacttctagggtcagaccagctatacaacgtggttgtgactgcgcacgcttttgtcataattttttttatggttatgcctgttataatcgggggtttcggaaattggcttctgcccttaatgttaggggctccagacatggctttccctcgtataaacaatcttagcttttgattactacccccatcattaacgcttcttcttataagagggcttgtagaaagaggggccggaacaggttggacagtctaccctccgctctccagaaaccttgcgcataggggcccgtctgtagacctggcaattttttccttacacctggcaggtgcctcttctattttagggtctattaattttatttctactattttaaacatgcgagcccctggcataactttcgataaaatcccccttttcgtgtggtcagtctttgtgacaactattttactcctcctttcgttgccagttttagcaggtgcaattactatacttctaacagaccggaatttaaacacctctttttttgaccccagagggggtggagaccccattttataccaacattta","3":"655","4":"UNVERIFIED: Acanthocope cf. galatheae DSB_1650 cytochrome oxidase subunit 1-like (COI) gene, partial sequence; mitochondrial","5":"Acanthocope cf. galatheae DSB_1650","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Acanthocopinae; Acanthocope","7":"Acanthocope cf. galatheae DSB_1650","8":"mitochondrion","9":"genomic DNA","10":"NA","11":"Pacific Ocean: Northeastern Equatorial Pacific, between Clarion and the Clipperton Fracture Zones","12":"22-Apr-2015","13":"COI","14":"NA","15":"NA","16":"NA","17":"NA","18":"NA","19":"NA","20":"DSB_1650","21":"NA","22":"M. Malyutina","23":"fwd_seq: gmatagtaggmacrgcyctna, rev_seq: ycctgtgaatagggggaatc","24":"18.8108 N 128.379 W","25":"NA","26":"NA","27":"NA","28":"COI","29":"similar to cytochrome oxidase subunit 1","30":"Brix,S.;Osborn,K.J.;Kaiser,S.;Truskey,S.B.;Schnurr,S.M.;Brenke,N.;Malyutina,M.;Martinez Arbizu,P.","31":"Adult life strategy affects distribution patterns in abyssal isopods-implications for conservation in Pacific nodule areas","32":"Biogeosciences 17 (23), 6163-6184 (2020)","33":"DSB_1650","34":"Acanthocope cf. galatheae DSB_1650","35":"cytochrome"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1"></a>ncbi_outgroup <span class="ot">&lt;-</span> ncbi <span class="sc">|&gt;</span> </span>
+<span id="cb5-2"><a href="#cb5-2"></a>    dplyr<span class="sc">::</span><span class="fu">filter</span>(</span>
+<span id="cb5-3"><a href="#cb5-3"></a>        stringr<span class="sc">::</span><span class="fu">str_detect</span>(INSDSeq_taxonomy, <span class="st">"Rectisura"</span>),</span>
+<span id="cb5-4"><a href="#cb5-4"></a>        stringr<span class="sc">::</span><span class="fu">str_detect</span>(INSDSeq_organism, <span class="st">"sp</span><span class="sc">\\</span><span class="st">."</span>, T), <span class="co"># not from those which no species-level identification</span></span>
+<span id="cb5-5"><a href="#cb5-5"></a>    ) <span class="sc">|&gt;</span> </span>
+<span id="cb5-6"><a href="#cb5-6"></a>    dplyr<span class="sc">::</span><span class="fu">group_by</span>(INSDSeq_organism) <span class="sc">|&gt;</span></span>
+<span id="cb5-7"><a href="#cb5-7"></a>    dplyr<span class="sc">::</span><span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">1</span>) <span class="co"># one sequence from each species</span></span>
+<span id="cb5-8"><a href="#cb5-8"></a>ncbi_outgroup</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["INSDSeq_primary-accession"],"name":[1],"type":["chr"],"align":["left"]},{"label":["INSDSeq_sequence"],"name":[2],"type":["chr"],"align":["left"]},{"label":["INSDSeq_length"],"name":[3],"type":["chr"],"align":["left"]},{"label":["INSDSeq_definition"],"name":[4],"type":["chr"],"align":["left"]},{"label":["INSDSeq_organism"],"name":[5],"type":["chr"],"align":["left"]},{"label":["INSDSeq_taxonomy"],"name":[6],"type":["chr"],"align":["left"]},{"label":["source_organism"],"name":[7],"type":["chr"],"align":["left"]},{"label":["source_organelle"],"name":[8],"type":["chr"],"align":["left"]},{"label":["source_mol_type"],"name":[9],"type":["chr"],"align":["left"]},{"label":["source_isolate"],"name":[10],"type":["chr"],"align":["left"]},{"label":["source_geo_loc_name"],"name":[11],"type":["chr"],"align":["left"]},{"label":["source_collection_date"],"name":[12],"type":["chr"],"align":["left"]},{"label":["gene_gene"],"name":[13],"type":["chr"],"align":["left"]},{"label":["CDS_gene"],"name":[14],"type":["chr"],"align":["left"]},{"label":["CDS_codon_start"],"name":[15],"type":["chr"],"align":["left"]},{"label":["CDS_transl_table"],"name":[16],"type":["chr"],"align":["left"]},{"label":["CDS_product"],"name":[17],"type":["chr"],"align":["left"]},{"label":["CDS_protein_id"],"name":[18],"type":["chr"],"align":["left"]},{"label":["CDS_translation"],"name":[19],"type":["chr"],"align":["left"]},{"label":["source_specimen_voucher"],"name":[20],"type":["chr"],"align":["left"]},{"label":["source_collected_by"],"name":[21],"type":["chr"],"align":["left"]},{"label":["source_identified_by"],"name":[22],"type":["chr"],"align":["left"]},{"label":["source_PCR_primers"],"name":[23],"type":["chr"],"align":["left"]},{"label":["source_lat_lon"],"name":[24],"type":["chr"],"align":["left"]},{"label":["source_isolation_source"],"name":[25],"type":["chr"],"align":["left"]},{"label":["source_bio_material"],"name":[26],"type":["chr"],"align":["left"]},{"label":["source_note"],"name":[27],"type":["chr"],"align":["left"]},{"label":["misc_feature_gene"],"name":[28],"type":["chr"],"align":["left"]},{"label":["misc_feature_note"],"name":[29],"type":["chr"],"align":["left"]},{"label":["Ref_authors"],"name":[30],"type":["chr"],"align":["left"]},{"label":["Ref_title"],"name":[31],"type":["chr"],"align":["left"]},{"label":["Ref_journal"],"name":[32],"type":["chr"],"align":["left"]},{"label":["zbarc.voucher"],"name":[33],"type":["chr"],"align":["left"]},{"label":["zbarc.organism_id"],"name":[34],"type":["chr"],"align":["left"]},{"label":["zbarc.gene"],"name":[35],"type":["chr"],"align":["left"]}],"data":[{"1":"MW072749","2":"cactctttattttatttttggggcttgagcagggtgtgtcggcacaagtcttagggtcttaatccgctctgagctcagccaaccgggggctcttttaggttctgatcaactttataatgttattgtgacagcccacgcttttattataattttttttatagttataccagtgataatcggggggtttggaaattggttactccctcttatattaggagcccctgatatagcttttcctcgtttaaataacttaagcttctgattactaccccccgccttaactcttttactttttagagctttagtcgaaagcggggcggggactggttggaccgtctacccccccctctccggtaacctcgcgcacagaggcccctctgtagacctcgcaattttttctctccatctcgccggggcttcttctattttaggttctattaactttatctcaaccatcttaaacatacgagcccctggcataagaatagataaaataccacttttcgtgtggtctgtcttccttacaaccatcttgcttcttctctctctccccgtcctagctggggctattactatactcctgacagatcgtaacctaaacacttcattttttgaccccagggggggtggagatcctattttgtatcaacattta","3":"655","4":"UNVERIFIED: Rectisura slavai voucher DSB_1623 cytochrome oxidase subunit 1-like (COI) gene, partial sequence; mitochondrial","5":"Rectisura slavai","6":"Eukaryota; Metazoa; Ecdysozoa; Arthropoda; Altocrustacea; Communostraca; Malacostraca; Eumalacostraca; Peracarida; Isopoda; Asellota; Janiroidea; Munnopsidae; Storthyngurinae; Rectisura","7":"Rectisura slavai","8":"mitochondrion","9":"genomic DNA","10":"NA","11":"Pacific Ocean: Northeastern Equatorial Pacific, between Clarion and the Clipperton Fracture Zones","12":"01-Apr-2015","13":"COI","14":"NA","15":"NA","16":"NA","17":"NA","18":"NA","19":"NA","20":"DSB_1623","21":"NA","22":"M. Malyutina","23":"fwd_seq: gmatagtaggmacrgcyctna, rev_seq: ycctgtgaatagggggaatc","24":"11.0655 N 119.631 W","25":"NA","26":"NA","27":"NA","28":"COI","29":"similar to cytochrome oxidase subunit 1","30":"Brix,S.;Osborn,K.J.;Kaiser,S.;Truskey,S.B.;Schnurr,S.M.;Brenke,N.;Malyutina,M.;Martinez Arbizu,P.","31":"Adult life strategy affects distribution patterns in abyssal isopods-implications for conservation in Pacific nodule areas","32":"Biogeosciences 17 (23), 6163-6184 (2020)","33":"DSB_1623","34":"Rectisura slavai DSB_1623","35":"cytochrome"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Now we have all sequences from NCBI that we want to include in the analysis. We can then take out the literal sequences in <code>$INSDSeq_sequence</code> and turn them into sequence class object in R.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1"></a>ncbi_comb <span class="ot">&lt;-</span> dplyr<span class="sc">::</span><span class="fu">bind_rows</span>(ncbi_target, ncbi_outgroup)</span>
+<span id="cb6-2"><a href="#cb6-2"></a></span>
+<span id="cb6-3"><a href="#cb6-3"></a><span class="co"># this is how you turn a literal sequence as character string into ...</span></span>
+<span id="cb6-4"><a href="#cb6-4"></a>contig_ncbi <span class="ot">&lt;-</span> ncbi_comb<span class="sc">$</span>INSDSeq_sequence <span class="sc">|&gt;</span> </span>
+<span id="cb6-5"><a href="#cb6-5"></a>    stringr<span class="sc">::</span><span class="fu">str_split</span>(<span class="st">""</span>) <span class="sc">|&gt;</span> <span class="co"># a vector of characters ...</span></span>
+<span id="cb6-6"><a href="#cb6-6"></a>    ape<span class="sc">::</span><span class="fu">as.DNAbin</span>() <span class="co"># and finally into `ape::DNAbin` class</span></span>
+<span id="cb6-7"><a href="#cb6-7"></a></span>
+<span id="cb6-8"><a href="#cb6-8"></a>contig_ncbi</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>34 DNA sequences in binary format stored in a list.
+
+Mean sequence length: 658.235 
+   Shortest sequence: 623 
+    Longest sequence: 685 
+
+Labels:
+...
+
+Base composition:
+    a     c     g     t 
+0.223 0.229 0.216 0.332 
+(Total: 22.38 kb)</code></pre>
+</div>
+</div>
+<p>But as you see in the output, the freshly created <code>DNAbin</code> sequences do not have appropriate labels.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1"></a><span class="fu">names</span>(contig_ncbi)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>NULL</code></pre>
+</div>
+</div>
+<p>Let’s extract the accession numbers and give them as labels:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1"></a><span class="fu">names</span>(contig_ncbi) <span class="ot">&lt;-</span> ncbi_comb<span class="sc">$</span><span class="st">`</span><span class="at">INSDSeq_primary-accession</span><span class="st">`</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Now, let’s load our contigs and glue it with the NCBI sequencees:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1"></a>contig_actcp <span class="ot">&lt;-</span> ape<span class="sc">::</span><span class="fu">read.FASTA</span>(<span class="st">"demo/data/sequence/contig/actcp.fasta"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2"></a>contig_comb <span class="ot">&lt;-</span> <span class="fu">c</span>(contig_actcp, contig_ncbi)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Since our sequences are all from COI, a protein-coding gene, we need to check if our sequences are free of stop codons. Note that you need to select the correct <a href="https://www.ncbi.nlm.nih.gov/Taxonomy/Utils/wprintgc.cgi">genetic code</a>, which is the table 5 for my lovely isopods.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1"></a>zbarc<span class="sc">::</span><span class="fu">codon_summary</span>(contig_comb, <span class="at">code =</span> <span class="dv">5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>✔ All contigs have a reading frame without a stop codon.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>ℹ Codon check completed. You can access summaries by `.$raw`, `.$tbl`, or `.$result`.</code></pre>
+</div>
+</div>
+<p>As we now have all sequences we need for the analysis, we will align them to produce an alignment. The following step requires local installation of MAFFT to run. You can also align sequences using their web service.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1"></a><span class="co"># Write the contig into FASTA file first</span></span>
+<span id="cb15-2"><a href="#cb15-2"></a>contig_comb_path <span class="ot">&lt;-</span> <span class="st">"demo/data/sequence/contig/combined.fasta"</span></span>
+<span id="cb15-3"><a href="#cb15-3"></a>ape<span class="sc">::</span><span class="fu">write.FASTA</span>(contig_comb, contig_comb_path)</span>
+<span id="cb15-4"><a href="#cb15-4"></a></span>
+<span id="cb15-5"><a href="#cb15-5"></a><span class="co"># Call MAFFT</span></span>
+<span id="cb15-6"><a href="#cb15-6"></a>zbarc<span class="sc">::</span><span class="fu">mafft</span>(contig_comb_path, <span class="st">"demo/data/sequence/alignment/combined_mafft.fasta"</span>, <span class="at">browse =</span> F)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>If you set <code>browse=T</code>, you can also check the sequence alignment in <a href="../demo/data/sequence/alignment/combined_mafft_result.html">html</a>.</p>
+<p>After the alignment, we do a final check on the stop codon again. If everything goes right, all sequences should now share the same reading frame that has no stop codon in it.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1"></a>zbarc<span class="sc">::</span><span class="fu">codon_summary</span>(ape<span class="sc">::</span><span class="fu">read.FASTA</span>(<span class="st">"demo/data/sequence/alignment/combined_mafft.fasta"</span>), <span class="dv">5</span>, <span class="at">alignment =</span> T)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>✔ All contigs have a reading frame without a stop codon.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>✔ Alignment check: all contigs share stop-codon-free reading frame 2.</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>ℹ Codon check completed. You can access summaries by `.$raw`, `.$tbl`, or `.$result`.</code></pre>
+</div>
+</div>
+
+
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Written by <a href="https://zzzhehao.github.io/">Zhehao Hu</a>, built by <a href="https://quarto.org">Quarto</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Source code available at <a href="https://github.com/zzzhehao/uds_barc">github.com</a></p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+</body></html>
