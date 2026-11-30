@@ -1,0 +1,70 @@
+/*-- scss:defaults --*/
+
+// ==================================================
+// 1. COLOR PALETTE (PRESERVED)
+// ==================================================
+$white-abs: #ffffff;
+$black-off: #282828;
+$grey-med: #888888;
+
+$amber-warm: #f2a94f;
+$amber-deep: #c97207;
+$silver-muted: #bfbfbf;
+$plum-accent: #593140;
+
+// Light mode (warm paper)
+$paper-bg: #f7f8f8;
+$paper-ink: #2c2e2e;
+
+// Light mode code
+$light-block-bg: #1f2329;
+$light-block-text: #e9e5df;
+$light-inline-bg: #e6e2dd;
+$light-inline-text: #411603;
+$light-cell-bg: #e6e2dd;
+
+// Dark mode (slate canvas)
+$dark-canvas: #272b34;
+$dark-ink: #d9cebe;
+$dark-muted: #9e9a94;
+
+// Dark mode code
+$dark-code-bg: #161a1f;
+$dark-code-text: #dd860d;
+$dark-code-cell-text: #d9cebe;
+$dark-cell-bg: rgba(255, 255, 255, 0.05);
+
+// Roulette defaults
+$r-bg-light: #f0f0f0;
+$r-bg-dark: #1e1e1e;
+$r-text-light: #333333;
+$r-text-dark: #e0e0e0;
+
+// ==================================================
+// 2. TYPOGRAPHY & READING COMFORT
+// ==================================================
+@import url("https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,300..800;1,18..144,300..800&display=swap");
+
+$font-main: "Merriweather", Georgia, "Times New Roman", serif;
+$font-serif: Georgia, "Times New Roman", serif;
+
+$type-root-size: 100%;
+$type-body-size: 1.05rem; // ~16.8px–17.8px; comfortable for long methodology prose
+$type-nav-size: 1rem;
+$type-code-size: 0.85rem; // Adjust this to scale all code blocks & line numbers
+$type-code-line-height: 1.4; // Unitless ratio scales automatically with font size
+
+$fw-thin: 350;
+$fw-light: 400;
+$fw-body: 400; // Easier on the eyes than 450 in Merriweather
+$fw-regular: 500;
+$fw-medium: 600;
+$fw-bold: 700; // Clean bold without overly heavy 800 weight
+
+// ==================================================
+// 3. ROULETTE CONFIG
+// ==================================================
+$r-thumb-height: 110px;
+$r-fade-speed: 0.6s;
+$r-thumb-peek: 8px;
+$r-transition-speed: 0.45s;

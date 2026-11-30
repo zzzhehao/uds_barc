@@ -1,0 +1,40 @@
+// theme/dark.scss
+/*-- scss:defaults --*/
+@import "_vars.scss";
+
+$body-bg: $dark-canvas;
+$body-color: $dark-ink;
+$link-color: $amber-warm;
+$primary: $amber-warm;
+$code-color: $dark-code-text;
+$code-bg: $dark-code-bg;
+$navbar-dark-color: $dark-ink;
+$navbar-dark-hover-color: $amber-warm;
+$navbar-dark-active-color: $amber-warm;
+$navbar-dark-brand-color: $dark-ink;
+$navbar-dark-brand-hover-color: $amber-warm;
+
+/*-- scss:rules --*/
+@import "_rules.scss";
+
+:root {
+    --bg-body: #{$dark-canvas};
+    --bg-secondary: #{$black-off};
+    --bg-dropdown: #{$black-off};
+
+    --text-main: #{$dark-ink};
+    --text-muted: #{$dark-muted};
+    --border-color: #{$dark-ink};
+
+    --accent-main: #{$amber-warm};
+    --accent-hover: #{$white-abs};
+
+    --code-block-bg: #{$dark-code-bg};
+    --code-block-text: #{$dark-code-cell-text};
+    --inline-code-bg: #{$dark-code-bg};
+    --inline-code-color: #{$dark-code-text};
+    --cell-bg: #{$dark-cell-bg};
+
+    --roulette-bg: #{$r-bg-dark};
+    --roulette-text: #{$r-text-dark};
+}

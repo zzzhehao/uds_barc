@@ -1,0 +1,110 @@
+---
+title: "Accessing and Retrieving Reference Data from BOLD"
+df-print: paged
+---
+
+## Overview
+
+The `zbarc` package provides a streamlined interface to the Barcode of Life Data System (BOLD) v5 portal API. Because the BOLD query endpoint enforces URL character limits and requires strict term matching via its preprocessor service, `zbarc` handles query construction, automatic chunking, preprocessor validation, token generation, and multi-format parsing (`"tsv"`, `"dwc"`, or `"json"`).
+
+```{r setup}
+library(zbarc)
+```
+
+## Constructing and Validating Queries
+
+BOLD queries are built from `scope:term` triplets separated by semicolons (`;`). When combining criteria:
+
+- **Same scope** (e.g., multiple `tax` or `geo` values) acts as an implicit logical **OR**.
+- **Different scopes** (e.g., `tax` + `geo`) act as an implicit logical **AND**.
+
+Use `bold_get_query()` to format R character vectors across supported scopes (`tax`, `bin`, `geo`, `inst`, `recordsetcode`, `ids`) and verify them against the BOLD preprocessor API (`https://portal.boldsystems.org/api/query/preprocessor`).
+
+```{r construct-query}
+# Query Aves records from Argentina or Chile, or specific BINs
+bold_query <- bold_get_query(
+    tax = "Isopoda",
+    geo = c("Taiwan", "Japan")
+)
+
+bold_query
+```
+
+If a query string exceeds `max_chars` (default `240`), `bold_get_query()` automatically splits the triplets into safe chunks, validates each chunk against the preprocessor, and deduplicates the matched terms.
+
+## High-Level Retrieval with `bold_retrieve()`
+
+For most workflows, `bold_retrieve()` wraps the entire four-step BOLD API pipeline into a single call with a `cli` progress bar:
+
+1. **Chunk & Validate** query terms (`bold_validate_query()`), keeping shared anchors (such as `tax:` and `geo:`) intact while splitting long lists of `recordsetcode:` terms across chunks.
+2. **Request Token** (`bold_get_token()`) for each validated query chunk.
+3. **Download Records** (`bold_download()`) in `"tsv"` (BCDM), `"dwc"` (Darwin Core), or `"json"` (NDJSON) format.
+4. **Parse & Combine** (`bold_read_data()`) into a unified `data.frame`, optionally writing to disk via `bold_write_data()`.
+
+```{r retrieve-data}
+# Retrieve records directly into an R data.frame and write file directly
+bold_isopoda <- bold_retrieve(
+    query = bold_query,
+    format = "tsv",
+    output_file = "data/sequence/reference/bold_isopoda_taiwanjapan.tsv"
+)
+
+head(bold_isopoda)
+```
+
+### Saving Results Directly to Disk
+
+You can save the combined table to disk automatically by specifying `output_dir` and/or `output_file`. Filenames passed via `output_file` alongside `output_dir` are sanitized automatically using `zhutilsr::safe_name()`.
+
+```{r retrieve-and-save}
+#| eval: false
+
+# Retrieve and export as Darwin Core format, which uses TSV file type too
+bold_retrieve(
+    query = bold_query,
+    format = "dwc",
+    output_file = "data/sequence/reference/bold_isopoda_taiwanjapan.tsv",
+    return = FALSE
+)
+
+# Export as JSON
+bold_retrieve(
+    query = bold_query,
+    format = "json",
+    output_file = "data/sequence/reference/bold_isopoda_taiwanjapan.json",
+    return = FALSE
+)
+```
+
+## Step-by-Step Low-Level API Control
+
+If you need fine-grained control over caching tokens, inspecting raw preprocessor matches, or handling custom HTTP retries, you can call the underlying pipeline functions individually:
+
+```{r step1}
+# Step 1: Validate raw query string
+prep <- bold_validate_query("tax:Isopoda;geo:Taiwan;geo:Japan", max_chars = 240)
+prep
+```
+
+```{r step2}
+prep_matched <- prep$successful_terms |> purrr::map_vec(~.x$matched)
+prep_matched
+```
+
+```{r step3}
+bold_token <- paste(prep_matched, collapse = ";") |> 
+    bold_get_token()
+
+# bold_token # No, I'm not showing you my token. 
+```
+
+```{r step4}
+bold_download_raw <- bold_download(bold_token, format = "tsv")
+bold_download_df <- bold_read_data(bold_download_raw, format = "tsv")
+head(bold_download_df)
+```
+
+```{r step5}
+#| eval: false
+bold_write_data(bold_download_df, dir = "data/sequence/reference", file = "bold_isopoda_taiwanjapan_manual.tsv")
+```

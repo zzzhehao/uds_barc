@@ -1,0 +1,63 @@
+project:
+  type: website
+  execute-dir: project
+  render: 
+    - "**.qmd"
+    - "!**/_*.qmd"
+
+author:
+  - name: 
+      given: Zhehao
+      family: Hu
+    email: zhehao.hu@senckenberg.de
+    url: https://zzzhehao.github.io
+    affiliations:
+      - name: Benthic Biogeography, German Centre for Marine Biodiversity Research (DZMB, SaM)
+        city: Hamburg
+        country: Germany
+        url: https://www.senckenberg.de/de/forschung/institute-uebersicht/sam-senckenberg-am-meer/dzmb/sam-dzmb-sekt-benthische-biogeographie/
+
+website:
+  title: UDS DNA Barcoding Workshop
+  navbar:
+    # left:
+      # - href: webpage/rstudio.qmd
+      #   text: RStudio
+    search: true
+    background: transparent
+  page-footer:
+    left: "Written by [Zhehao Hu](https://zzzhehao.github.io/), built by [Quarto](https://quarto.org)."
+    right: "Source code available at [github.com](https://github.com/zzzhehao/uds_barc)"
+    center: ""
+
+format:
+  html:
+    # highlight-style: atom-one-dark
+    # theme: 
+    #   dark: [theme/dark.scss]
+    #   light: [theme/light.scss]
+    # toc: true
+    # code-copy: true
+    # code-overflow: wrap
+    theme: 
+      light: theme/light.scss
+      dark: theme/dark.scss
+    code-copy: true
+    code-tools: false
+    code-overflow: wrap
+    highlight-style: atom-one-dark
+    toc: true
+    toc-depth: 3
+    mainfont: "Merriweather"
+    code-line-numbers: true
+    df-print: paged
+    grid:
+      sidebar-width: 320px   # Wider left sidebar (default is 250px)
+      body-width: 820px      # Keeps article column width unchanged
+      margin-width: 280px    # Keeps right TOC/margin width unchanged
+      gutter-width: 1.5rem
+
+lightbox: true
+
+execute: 
+  freeze: true

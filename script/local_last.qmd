@@ -1,0 +1,121 @@
+---
+title: "Building Curated Local BLAST Databases and Running Searches"
+execute: 
+  eval: false
+---
+
+## Overview
+
+`zbarc` provides a reproducible local BLAST+ workflow designed to unify reference sequences from heterogeneous sources—BOLD Barcode Core Data Model (BCDM) tables, NCBI GenBank INSD XML files, and private/unpublished lab sequences—into a standardized schema (`zbarc_seq_library`) before compiling a local nucleotide BLAST database.
+
+### Prerequisites
+
+Ensure NCBI BLAST+ (`makeblastdb` and `blastn`) is installed and available on your system `PATH`.
+
+```{r setup}
+library(zbarc)
+```
+
+## 1. Ingesting Reference Sequences into a Canonical Schema
+
+Every ingestion function validates IUPAC nucleotide characters (`A, C, G, T, R, Y, S, W, K, M, B, D, H, V, N, -`), computes sequence length and base ambiguity statistics, attaches audit logs (`attr(x, "ingest_log")`), and returns a `zbarc_seq_library` tibble.
+
+### Ingesting BOLD BCDM Data
+
+`ingest_seq_bcdm()` accepts either a `data.frame` returned by `bold_retrieve()` or a path to a `.tsv`, `.csv`, or `.rds` BCDM export.
+
+```{r ingest-bold}
+bold_df <- bold_retrieve(query = "tax:Carabidae;geo:Germany", format = "tsv")
+
+lib_bold <- ingest_seq_bcdm(
+  x = bold_df,
+  id_prefix = "BOLD",
+  curation_status = "bold-public"
+)
+```
+
+### Ingesting NCBI GenBank INSD XML Files
+
+You can parse NCBI INSD XML downloads directly with `load_insd()` (which extracts specimen vouchers into `zbarc.voucher`, specimen identifiers into `zbarc.organism_id`, and target loci into `zbarc.gene`) or pass a file/directory path straight to `ingest_seq_insd()`.
+
+```{r ingest-insd}
+# Inspect parsed INSD XML metadata first (optional)
+insd_raw <- load_insd(path = "data/genbank_xml/", recursive = TRUE, regex = "\\.xml$")
+
+# Normalize into a zbarc_seq_library
+lib_insd <- ingest_seq_insd(
+  x = insd_raw,
+  id_prefix = "INSD",
+  curation_status = "ncbi-genbank"
+)
+```
+
+### Ingesting Private or Unpublished Lab Sequences
+
+`ingest_seq_private()` accepts a `data.frame`, a named character vector of DNA sequences, or a FASTA file paired with an external metadata table (`.csv`, `.tsv`, `.rds`, or `data.frame`).
+
+```{r ingest-private}
+# From a FASTA file + metadata CSV keyed by seq_id
+lib_priv <- ingest_seq_private(
+  x = "data/internal_vouchers.fasta",
+  metadata = "data/internal_vouchers_meta.csv",
+  marker = "COI-5P",
+  authors = "Lab Barcoding Team",
+  publication = "Unpublished internal dataset",
+  curation_status = "private-unpublished",
+  id_prefix = "PRIV"
+)
+```
+
+## 2. Compiling and Verifying a Local BLAST Database
+
+`build_blastdb()` merges one or more `zbarc_seq_library` objects, enforces `sseqid` uniqueness (`deduplicate = c("error", "first", "last")`), invokes `makeblastdb` without leaving temporary FASTA files behind, and saves a companion metadata manifest (`<db_name>_zbarc_meta.rds`) alongside the database index files.
+
+```{r build-db}
+db_build <- build_blastdb(
+  lib_bold,
+  lib_insd,
+  lib_priv,
+  db_dir = "blast_dbs",
+  db_name = "eu_carabidae_coi",
+  deduplicate = "error",
+  overwrite = TRUE
+)
+
+db_build$db_path
+#> [1] "/path/to/blast_dbs/eu_carabidae_coi/eu_carabidae_coi"
+```
+
+Before running searches—or when sharing a compiled database across projects—use `verify_blastdb()` to inspect core `.nhr`/`.nin`/`.nsq` files and verify the companion metadata manifest:
+
+```{r verify-db}
+db_info <- verify_blastdb(
+  db_path = "blast_dbs/eu_carabidae_coi/eu_carabidae_coi",
+  strict_meta = TRUE,
+  verbose = TRUE
+)
+```
+
+## 3. Running Reproducible Local BLAST Searches
+
+`blast_local()` accepts either a query FASTA path or a raw nucleotide string, runs `blastn`, computes query coverage (`qcov`), automatically joins hit rows with full reference metadata from the database manifest, and records execution provenance (MD5 checksums, timestamps, `blastn` version, and parameters) in a `zbarc_local_blast_run` object.
+
+```{r run-blast}
+blast_run <- blast_local(
+  query = "data/unknown_specimens.fasta",
+  db_path = "blast_dbs/eu_carabidae_coi/eu_carabidae_coi",
+  evalue = 1e-5,
+  max_target_seqs = 10L,
+  task = "blastn",
+  num_threads = 4L,
+  save_bundle = "results/carabidae_local_blast.rds"
+)
+
+# Inspect enriched top hits
+head(blast_run$hits[, c("qseqid", "sseqid", "source_db", "organism", "bin_uri", "pident", "qcov", "evalue")])
+
+# Inspect recorded run parameters and provenance
+blast_run$run_params
+```
+
+To prepare a local BLAST run directly for inclusion as a tab in a combined barcoding report, set `as_report_spec = TRUE` (covered in the reporting vignette).

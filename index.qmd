@@ -1,0 +1,19 @@
+---
+title: "UDS DNA Barcoding Workshop"
+listing:
+  id: "all"
+  contents:
+    - script/*.qmd
+  sort-ui: true
+  filter-ui: true
+  page-size: 10
+  field-display-names:
+    name: "Name"
+  type: table
+  sort: date
+---
+
+## <u>U</u>HH <u>D</u>ZMB <u>S</u>GN-FFM DNA Barcoding Workshop
+
+::: {#ls-all}
+::: 

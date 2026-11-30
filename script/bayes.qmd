@@ -1,0 +1,343 @@
+---
+title: "Bayesian Phylogenetic Inference"
+format: 
+  html: 
+    code-line-numbers: true
+# execute: 
+#   eval: false
+---
+
+
+$$
+\underbrace{P(\text{Tree}, \theta \mid \text{Data})}_{\text{Posterior (Target)}} \propto \underbrace{P(\text{Data} \mid \text{Tree}, \theta)}_{\text{Likelihood (Same as ML)}} \times \underbrace{P(\text{Tree}, \theta)}_{\text{Prior}}
+$$
+
+
+
+
+::: {.callout-note collapse="true"} 
+
+## Bayesian Theorem
+
+Bayesian statistics is an approach to data analysis based on Bayes' theorem, where available knowledge about parameters in a statistical model is updated with the information in observed data. The background knowledge is expressed as a **prior** distribution and combined with observational data in the form of a likelihood function to determine the **posterior distribution**. This means we make an initial estimation of our parameters (prior distribution), then observe data and update the model (posterior distribution). 
+
+$$
+P(A \mid B)=\frac{P(B\mid A)\;P(A)}{P(B)}
+$$  
+
+where,
+
+- $P(...)$ is the mathematical notation for probability.
+- $A$ and $B$ are events and $P(B)\neq 0$.
+- $P(A|B)$: the probability of event $A$ occurring given that $B$ is true. It is also called the **posterior probability** (briefly *posterior*) of $A$ given $B$.
+- $P(B|A)$ is also a conditional probability: the probability of event $B$ occurring given that $A$ is true. It can also be interpreted as the likelihood of $A$ given a fixed $B$ because $P(B|A)=L(A|B)$ ($L$: likelihood function).
+- $P(A)$ and $P(B)$ are the probabilities of observing $A$ and $B$ respectively without any given conditions; they are known as the **prior probability** and marginal probability. 
+
+:::
+
+## MCMCMC (MC$^3$): Metropolis-Coupled Markov Chain Monte Carlo
+
+### <u>M</u>arkov <u>C</u>hain: Memoryless Random Walk {#sec-markov-chain}
+
+*A sequence of events where the probability of each next state depends **only** on the current state, not on the past sequence of events* (= Markov property).
+
+1. Generates a starting tree ($\text{Tree}_{1}$).
+2. Calculates the Posterior ($P_1$) for that particular tree ($\text{Tree}_{1}$)
+3. Makes a random modification (one iteration of the random walk), which generates a new tree ($\text{Tree}_{2}$). 
+4. Calculates the Posterior ($P_{2}$) for the new tree ($\text{Tree}_{2}$).
+5. Compare the $P_2$ to $P_1$, decide whether to accept the proposed new tree ($\text{Tree}_{2}$). 
+6. Repeat step 3 to 5, until set iterations are done or stop rules are applied.
+
+### <u>M</u>onte <u>C</u>arlo (Simulation): Not a Gambling Game
+
+*Use repeated random sampling to estimate a complex mathematical quantity (e.g., numerical integral, average, or, **probability distribution**), which is too hard (computational impossible) to solve with analytical approaches. 
+
+- Every $n$ Markov chain iterations, the current tree is *sampled*.
+
+The sampled trees are recorded and will be used as a whole at the end of the analysis to represents the posterior probability distribution. Although, since the Markov chain starts at a random tree and require some time to "get on track", so normally a certain part of the sampled trees at the beginning will be discarded as **burn-in**. 
+
+### <u>M</u>etropolis-<u>C</u>oupled
+
+At the step 5 of the Markov chain (@sec-markov-chain), MCMC chain does not simply compare the posterior and accepts the higher blindly. It also occasionally accepts the new posterior that is lower than the current state. Consider it as a robot has to accept going downhills to cross a valley, so it can climb up to the higher mountain. The algorithm deciding acceptance and rejection of purposed modification is the **Metropolis Hasting acceptance rule**. 
+
+Running just one chain is inefficient, and dangerous, when it's stuck at local maxima and call it the day. So we employs multiple MCMC chains starting at different random state. These chains are however different:
+
+- **Heated chains**: the acceptance rule is more generous (by flatting the posterior landscape) and allows these chains to cross valleys more boldly and easily.
+- **Cold chains**: It explores the true posterior landscape normally, so it does not cross terrains as boldly as heated chains, but the posterior values are statistically valid. For each analysis, there's only one cold chain and it's the only chain, from which the trees are sampled. 
+- The chains are **coupled**. After every iterations, when a heated chain finds a better mountain peak, it swaps with the cold chain.
+
+## In Production
+
+Like ML, BI requires input on the analysis settings. Actually, BI requires much more information than ML. The most important one being the evolution model. If you use IQ-TREE to run the ML, it does this step automatically using its ModelFinder. MrBayes does not have this, so we are going to leverage that. 
+
+### Best-fit Evolution Model
+
+As the heading says, we are searching for the best-fit evolution model, not the perfect model, nor the right model, because those things do not exist. As my tutor put it when I learned this: "All models suck. Some suck more, some suck less." 
+
+The ModelFinder can be called via a local IQ-TREE excutable with the argument `-m MF`. It measures the likelihood of all models registered in current IQ-TREE software and determine which model sucks the least.
+
+```sh
+IQ_TREE_executable -s input.fasta -st DNA -m MF ...
+```
+
+Or we can use the wrapper function from my package `zbarc`:
+
+```{r}
+#| eval: false
+zbarc::find_model(
+    fasta_path = "demo/data/sequence/alignment/combined_mafft.fasta",
+    run_name = "uds_barc_demo",
+    output_folder = "demo/analyses/iqtree_modelfinder",
+    iqtree_exe = "/Users/hu_zhehao/Desktop/utils/biology-tools/iqtree-3.1.4-macOS-arm/bin/iqtree3"
+)
+```
+
+This function will print out the log into the console, or you can find the logs under given output folder. In the middle of the log, you will find something like:
+
+```log
+NOTE: ModelFinder requires 14 MB RAM!
+ModelFinder will test up to 968 DNA models (sample size: 714 epsilon: 0.100) ...
+Akaike Information Criterion:           TPM3u+F+R3
+Corrected Akaike Information Criterion: HKY+F+I+G4
+Bayesian Information Criterion:         HKY+I+G4
+Best-fit model: HKY+I+G4 chosen according to BIC
+```
+
+There are different criterions that measures the model likelihood differently, most widely used are AIC and BIC. AIC has a problem that it tends to select models with more parameters than BIC's suggestion, and it could be problematic for downstream Bayesian analysis due to overparameterization, especially for alignment with small numbers of sequences or short sequences. In general it's better to use what BIC suggests. 
+
+IQ-TREE ModelFinder has significantly more models registered than MrBayes has implemented, and they are provided differently by the user to the program. 
+
+The evolution model is composed by a base substitution model (e.g. HKY), and rate modifiers (e.g. +I, +F, +R, +G). You probably noticed that base model have the same name as substitution model - it's essentially the same thing. The rate modifiers are add-ons to the base models, which controls how the substitution rate across sites are modelled:
+
+- +I: **invariable sites**: a proportion ($p_{inv}$) of sites are conserved and do not evolve (invariable). Possibly due to strong functional or structural constraints (e.g. first codon site of an amino acid under strong selection pressure). 
+- +G: **Gamma rate**: substitution rate variation across sites follows a gamma distribution. Numbers behind "+G" specifies the numbers of discret rate categories, default to 4. 
+- +R: **FreeRate model**: more relaxed generalization of +G that the rate variation does not have to follow a gamma distribution. It estimates the rates and proportions belonging to each category freely. The number of categories is also default to 4.
+- +F: **Empirical state frequencies**: the base (state) frequencies are estimated empirically, i.e. from the frequencies measured directly from input alignment. This overrides the base model assumption (such as equal 0.25 base frequencies).
+
+By understanding the actual meaning of the annotations for the model, we can apply the exact or approximate implementation of the best-fit model in MrBayes. For example, `HKY+I+G4` is translated to `lset nst=2 rates=invgamma` and `prset Statefreq=dirichlet(1,1,1,1)`. 
+
+::: {.callout-note collapse="true"} 
+
+## Base Subtitution Model
+
+| Base Model | Free Rate Params | Base Frequencies | MrBayes `lset` | MrBayes `prset` | Mapping Notes |
+| :--- | :---: | :---: | :--- | :--- | :--- |
+| **JC / JC69** | 0 | Equal | `nst=1` | `Statefreqpr=fixed(equal)` | Exact match |
+| **F81** | 0 | Unequal | `nst=1` | `Statefreqpr=dirichlet(1,1,1,1)` | Exact match |
+| **K2P / K80** | 1 | Equal | `nst=2` | `Statefreqpr=fixed(equal)` | Exact match |
+| **HKY / HKY85** | 1 | Unequal | `nst=2` | `Statefreqpr=dirichlet(1,1,1,1)` | Exact match |
+| **K3P / K81 / TPM1** | 2 | Equal | `nst=6` | `Statefreqpr=fixed(equal)` | Nearest match (relaxed to 6 rates) |
+| **K3Pu / K81u / TPM1u** | 2 | Unequal | `nst=6` | `Statefreqpr=dirichlet(1,1,1,1)` | Nearest match (relaxed to 6 rates) |
+| **TPM2 / TPM3** | 2 | Equal | `nst=6` | `Statefreqpr=fixed(equal)` | Nearest match (relaxed to 6 rates) |
+| **TPM2u / TPM3u** | 2 | Unequal | `nst=6` | `Statefreqpr=dirichlet(1,1,1,1)` | Nearest match (relaxed to 6 rates) |
+| **TN / TN93** | 2 (transitions) | Unequal | `nst=6` | `Statefreqpr=dirichlet(1,1,1,1)` | Nearest match (relaxed to GTR) |
+| **TNe** | 2 (transitions) | Equal | `nst=6` | `Statefreqpr=fixed(equal)` | Nearest match (relaxed to SYM) |
+| **TIM1 / TIM2 / TIM3** | 3 | Unequal | `nst=6` | `Statefreqpr=dirichlet(1,1,1,1)` | Nearest match (relaxed to GTR) |
+| **TIM1e / TIM2e / TIM3e** | 3 | Equal | `nst=6` | `Statefreqpr=fixed(equal)` | Nearest match (relaxed to SYM) |
+| **TVM** | 4 | Unequal | `nst=6` | `Statefreqpr=dirichlet(1,1,1,1)` | Nearest match (relaxed to GTR) |
+| **TVMe** | 4 | Equal | `nst=6` | `Statefreqpr=fixed(equal)` | Nearest match (relaxed to SYM) |
+| **SYM** | 5 | Equal | `nst=6` | `Statefreqpr=fixed(equal)` | Exact match |
+| **GTR** | 5 | Unequal | `nst=6` | `Statefreqpr=dirichlet(1,1,1,1)` | Exact match |
+
+:::
+
+::: {.callout-note collapse="true"} 
+
+## Rate Heterogeneity Modifiers 
+
+| IQ-TREE Suffix | Meaning | MrBayes `lset` Setting | Notes |
+| :--- | :--- | :--- | :--- |
+| *(none)* | Equal rates across all sites | `rates=equal` | Default in MrBayes |
+| **`+I`** | Proportion of invariant sites | `rates=propinv` | Exact match |
+| **`+G` / `+G4`** | Gamma-distributed rates (4 categories) | `rates=gamma` | Default `ngammacat=4` matches `+G4` |
+| **`+I+G` / `+I+G4`** | Invariant sites + Gamma rates | `rates=invgamma` | Exact match |
+| **`+R` / `+R2..+R10`** | FreeRate model (non-parametric) | `rates=gamma` *(or `invgamma`)* | MrBayes lacks FreeRate; `+G` is the standard approximation |
+| **`+F` / `+FO`** | Empirical / ML base frequencies | `Statefreqpr=dirichlet(1,1,1,1)` | Estimated from data during MCMC (use `fixed(empirical)` only to lock empirical frequencies) |
+
+:::
+
+### Preparation
+
+MrBayes accepts analysis settings interactively in terminal, but also as a `MrBayes` block in the nexus file that delivers the alignment.
+
+```nexus
+BEGIN MrBayes;
+
+charset coi_pos1 = 1-714.\3;
+charset coi_pos2 = 2-714-.\3;
+charset coi_pos3 = 3-714.\3;
+partition conc = 3: coi_pos1, coi_pos2, coi_pos3;
+set partition=conc;
+
+lset nst=2 rates=invgamma;
+
+prset Statefreqpr=dirichlet(1,1,1,1);
+
+set autoclose=yes;
+
+mcmc ngen=1000000 nchains=4 nruns=4 relburnin=yes samplefreq=2500 printfreq=5000 diagnfreq=10000 checkfreq=10000 starttree=random stoprule=yes stopval=0.05;
+
+sumt Burninfrac=0.5;
+
+END;
+```
+
+- Line 1, 9: Boundaries of the block
+- Line 2: Program settings. `autoclose=yes` skip asking for input for performing next step and overwriting existing files. You can set it to `autoclose=no` too.
+- Line 3: MCMC settings.
+    - `ngen`: Number of iterations (generations).
+    - `nchains`: Number of chains in each run. There's always one cold chain. Default to 4. If set to 1, no heated chains will be used.
+    - `nrun`: Number of independent runs in parallel.
+    - `samplefreq`: How often (per how many generation) the Markov chain is sampled. 
+    - `printfreq`: How often (per how many generation) the information is printed to the screen. Has nothing to do with the actual analysis.
+    - `diagnfreq`: How often (per how many generation) the MCMC diagnoses are done. MCMC diagnosis is done when multiple parallel runs are performed. 
+    - `stoprule`: Whether the analysis should be stopped prior of reaching defined generations, when topology convergence diagnostic is below a set threshold. 
+    - `stopval`: The threshold for topology convergence value to stop the analysis prior to set generations.
+    - `checkfreq`: How often (per how many generation) the progress is saved to a check file. The check file can be used to resume an analysis after it's interrupted.
+    - `starttree`: How should the initial trees to be calculated? "Random" tell MrBayes to generate random trees. 
+- Line 4: Model settings.
+    - 
+    
+```{r}
+#| eval: false
+summary <- zbarc::prepare_mrbayes_nexus(
+    alignment = ape::read.FASTA("demo/data/sequence/alignment/combined_mafft.fasta"),
+    output_path = "demo/analyses/mrbayes/udsbarc_demo_coi/udsbarc_demo_coi.nexus",
+    mcmc_options = list(
+        ngen = 1e6, 
+        nchains = 4, 
+        nruns = 4, 
+        stopval = 0.01, 
+        samplefreq = 2000, 
+        printfreq = 10000, 
+        diagnfreq = 10000
+    ),
+    partition = T,
+    loci_name = "coi",
+    protein_coding_loci = "coi",
+    lset_options = list(nst = 2, rates = "invgamma"),
+    prset_options = list(Statefreqpr = "dirichlet(1,1,1,1)", Ratepr = "variable"),
+    zbarc::mrbayes_cmd("set", autoclose = "yes"),
+    zbarc::mrbayes_cmd("unlink", Statefreq="(all)", Shape="(all)", Pinvar="(all)")
+)
+
+summary
+str(summary)
+```
+
+### Running MCMC Sampling
+
+It's recommended to navigate to the folder where the nexus files resides, and dedicate that folder for the particular MrBayes analysis, because multiple files will be written and updated in the working directory during the run.
+
+Boot up MrBayes by simply type `mb` in shell:
+
+```sh
+mb
+```
+
+Basic information of MrBayes will be shown, and you will see a MrBayes prompt.
+
+```sh
+MrBayes > 
+```
+
+The built-in help documentation for command and argument settings can help you a lot in adjusting your settings. Use them well. Once we are happy with the setings, we can run the analysis using `execute` or `exe` command:
+
+```sh
+MrBayes > exe udsbarc_demo_coi_2.nexus
+```
+
+MrBayes will check the alignment and settings, if there's no error, it will start the MCMC process right away. You should then see the snapshot of the posteriors of all MCMC chains with the given `printfreq` in the console, as well as ASDSF (average standard deviation of split frequencies) at given `diagnfreq`, if more than one run are running in parallel and a stoprule is activated. 
+
+The analysis will produce several files in working directory:
+
+- **`.ckp` and `.ckp~`: Check point files**: if `checkfreq` is provided, run progress is written there so that the analysis can be resumed after unexpected interruption.
+- **`.mcmc`: MCMC file**. Internal, not very helpful for us.
+- **`.p`: Sampled parameters**. If multiple runs are running in parallel, each run will have its own `.p` file. 
+- **`.t`: Sample trees**. If multiple runs are running in parallel, each run will have its own `.t` file. 
+
+### Building Consensus Tree
+
+Once MCMC sampling is finished, or stopped by hitting ASDSF threshold, `sumt` and `sump` commands are run to summarize trees and parameters. MrBayes has a bad habit that it does not check syntax or error in those two commands before running `mcmc` command, so in the worst case you can get an error here and will have to adjust commands and RERUN THE ENTIRE MCMC SAMPLING. So it would be smart to always run a very short and fast test analysis before starting the real one, just to check that MrBayes' happy with the command.
+
+`sumt` evaluates all trees sampled during the MCMC process and combine them into a consensus tree. With the default settings, `Contype=Halfcompat` produces a 50%-majority consensus tree, meaning that a node is only shown, when more than 50% of the sampled trees have that node, otherwise the node is collapsed into a polytomy. Setting `sumt Contype=Allcompat` allows you to see those nodes. 
+
+Another important setting is the burn-in. With that it means a proportion of sampled trees at the beginning are discarded from evaluation, as the MCMC chains might be still be climbing hills rapidly at the beginning. The default burn-in method is discarding first 25% of the sampled tree. Adjust this accordingly if the run performance require otherwise. 
+
+Note that summarize sampled MCMC trees are different steps (commands) than `mcmc`, so technically you can rerun these two commands only without rerunning entire MCMC sampling, when the commands do not conflict. 
+
+These two commands produce several files, but the most interesting one is the `.con.tre`, which is the consensus tree built by `sumt` in nexus format. 
+
+### Tree Visualization in R
+
+```{r}
+contree <- zbarc::read_contree_mrbayes("demo/analyses/mrbayes/udsbarc_demo_coi/udsbarc_demo_coi.nexus.con.tre")
+
+actcp_metadata <- readRDS("demo/data/metadata/actcp_specimen_metadata.rds")
+ncbi <- zbarc::load_insd("demo/data/sequence/insd/ncbi_munnop_cox.xml")
+
+relabel_actcp <- actcp_metadata %>% 
+    filter(!is.na(`JN_Mu voucher`)) %>% 
+    mutate(
+        seqname = paste0("JN_Mu_", str_pad(`JN_Mu voucher`, 3, "left", "0")),
+        lab = paste("Acanthocope", Identification, `DZMB-2-HH`),
+        .keep = "none"
+    )
+
+relabel_ncbi <- ncbi %>% 
+    select(
+        seqname = `INSDSeq_primary-accession`,
+        lab = zbarc.organism_id
+    )
+
+relabel_lut <- bind_rows(relabel_actcp, relabel_ncbi)
+
+contree@phylo$tip.label <- contree@phylo$tip.label |> zhutilsr::map_values(lut_df = relabel_lut, key_col = seqname, value_col = lab)
+
+zbarc::tree_reroot(contree, "Rectisura", match.method = "include") %>% 
+    zbarc::tree_visualize(
+        format.taxa = T,
+        parse = F,
+        nodelab_threshold = 0.95,
+        base_args = list( # Base tree styling (nodes, tips, tree layout)
+            y.exp = c(0.03, 0.00),
+            rootedge = 0.05,
+            ggtree_args = list(size = 0.4),
+            tiplab_args = list(size = 3, align = TRUE, linesize = 0.3),
+            nodelab_args = list(nudge_x = 0.001, nudge_y = 0, hjust = 0),
+            treescale_pos = c(0.08, 54),
+            treescale_args = list(color = "#000", fontsize = 3, offset = 2)
+        ),
+        palette = paletteer::paletteer_d("PNWColors::Sunset"),
+        contrast_factor = 0.2
+    ) 
+    # ggplot2::theme(
+    #     legend.position = "none",
+    #     plot.margin = ggplot2::margin(t = m, r = m, b = m, l = m, unit = "cm")
+    # )
+```
+
+---
+
+While Maximum Likelihood searches for the **single best tree** that maximizes the probability of observing your data, **Bayesian Inference** estimates the **probability distribution of all plausible trees** given your data and prior evolutionary assumptions. The biggest advantage of using a Bayesian framework is that it natively accounts for uncertainty in our data. 
+
+Using Bayes' theorem, it combines two ingredients:  
+
+1. **Prior probability (`prset`):** Your baseline assumptions about model parameters (such as base frequencies,substitution rates, and branch lengths) before looking at the DNA alignment—usually set to uninformative/flat priors so the data drives the result.
+2. **Likelihood (`lset`):** The exact same likelihood function used in ML, measuring how well a proposed tree and substitution model explain your observed sequence alignment.
+
+#### How MrBayes Runs the Analysis
+
+Because calculating the exact probability across billions of possible trees is mathematically impossible, MrBayes uses **MCMC** (Markov Chain Monte Carlo) to explore tree space:
+- **Generations & Sampling (`mcmcp ngen=... samplefreq=...`):** A chain walks through tree space for millions of generations, saving a tree every few hundred or thousand steps. Better trees (higher posterior probability) are visited much more frequently than poor ones.
+- **Metropolis-Coupled Chains (`nruns=2 nchains=4`):** MrBayes runs independent analyses in parallel,using one "cold" chain (which records results) and several "heated" chains (which take larger jumps across tree space so the analysis doesn't get stuck on a suboptimal local peak).
+- **Burn-in & Consensus Tree (`burninfrac=0.25`, `sumt`):** The initial phase of the run—while the chain is still climbing from a random starting tree toward high-probability space—is discarded as **burn-in** (typically the first 25%). The remaining sampled trees are summarized into a majority-rule consensus tree, where each branch's support is its **Posterior Probability (PP)**—the exact proportion of post-burn-in trees containing that clade.
+
+### Bayesian Inference vs. Maximum Likelihood: Pros and Cons
+
+- **Why Choose Bayesian Inference (Pros):**
+    - **Direct Probability Interpretation:** A Posterior Probability of `0.98` means there is a 98% probability that the clade is true given your data and model—much more intuitive than ML bootstrap percentages, which measure resampling repeatability rather than direct clade probability.
+    - **Built-in Uncertainty & Complex Models:** Instead of relying on a single point-estimate tree, BI integrates over uncertainty in branch lengths and model parameters simultaneously, and handles complex partitioned datasets (e.g., separate models for 1st, 2nd, and 3rd codon positions) cleanly.        
+- **When Maximum Likelihood is Better (Cons of BI):**
+    - **Much Slower:** Running millions of MCMC generations until independent runs converge (`ASDSF < 0.01`) takes significantly longer than IQ-TREE, especially for large barcoding datasets with hundreds of sequences.
+    - **Prior Sensitivity & Over-Credibility:** Poorly chosen priors (especially branch-length priors) can bias results, and Posterior Probabilities are notoriously more generous than bootstrap values—short or weakly supported branches can sometimes receive high PP ($\ge 0.95$) even when ML bootstrap support is low. (In practice, a Bayesian clade is usually only considered strongly supported when **PP $\ge 0.95$**, compared to **$\ge 70–80\%$** for standard bootstrap/SH-aLRT).

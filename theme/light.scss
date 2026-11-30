@@ -1,0 +1,40 @@
+// theme/light.scss
+/*-- scss:defaults --*/
+@import "_vars.scss";
+
+$body-bg: $paper-bg;
+$body-color: $paper-ink;
+$link-color: $amber-deep;
+$primary: $amber-deep;
+$code-color: $light-inline-text;
+$code-bg: $light-inline-bg;
+$navbar-light-color: $paper-ink;
+$navbar-light-hover-color: $amber-deep;
+$navbar-light-active-color: $amber-deep;
+$navbar-light-brand-color: $paper-ink;
+$navbar-light-brand-hover-color: $amber-deep;
+
+/*-- scss:rules --*/
+@import "_rules.scss";
+
+:root {
+    --bg-body: #{$paper-bg};
+    --bg-secondary: #{$white-abs};
+    --bg-dropdown: #{$white-abs};
+
+    --text-main: #{$paper-ink};
+    --text-muted: #{$grey-med};
+    --border-color: #{$paper-ink};
+
+    --accent-main: #{$amber-deep};
+    --accent-hover: #{$plum-accent};
+
+    --code-block-bg: #{$light-block-bg};
+    --code-block-text: #{$light-block-text};
+    --inline-code-bg: #{$light-inline-bg};
+    --inline-code-color: #{$light-inline-text};
+    --cell-bg: #{$light-cell-bg};
+
+    --roulette-bg: #{$r-bg-light};
+    --roulette-text: #{$r-text-light};
+}

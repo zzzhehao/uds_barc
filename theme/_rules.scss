@@ -1,0 +1,795 @@
+/*-- scss:rules --*/
+
+// ==================================================
+// 0. SHARED CSS CUSTOM PROPERTIES
+// ==================================================
+:root {
+    --font-main: #{$font-main};
+    --font-serif: #{$font-serif};
+    --fs-body: #{$type-body-size};
+    --fs-nav: #{$type-nav-size};
+    --fs-code: #{$type-code-size};
+    --lh-code: #{$type-code-line-height};
+    --fw-thin: #{$fw-thin};
+    --fw-light: #{$fw-light};
+    --fw-body: #{$fw-body};
+    --fw-regular: #{$fw-regular};
+    --fw-medium: #{$fw-medium};
+    --fw-bold: #{$fw-bold};
+
+    --r-thumb-height: #{$r-thumb-height};
+    --r-fade-speed: #{$r-fade-speed};
+    --r-thumb-peek: #{$r-thumb-peek};
+    --r-transition-speed: #{$r-transition-speed};
+}
+// ==================================================
+// 1. GLOBAL PROSE & PAGE LAYOUT
+// ==================================================
+body {
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    font-family: var(--font-main);
+    font-weight: var(--fw-body);
+    font-size: var(--fs-body);
+    line-height: 1.68;
+    padding-bottom: 2rem;
+}
+
+p {
+    margin-top: 0;
+    margin-bottom: 1.15em;
+    line-height: 1.68;
+    font-size: var(--fs-body);
+    font-weight: var(--fw-body);
+}
+
+ul,
+ol {
+    margin-top: 0.25em;
+    margin-bottom: 1.25em;
+    padding-left: 1.4em;
+}
+
+li {
+    line-height: 1.65;
+    font-size: var(--fs-body);
+    font-weight: var(--fw-body);
+    margin-bottom: 0.45em;
+
+    >p {
+        margin-bottom: 0.25em;
+    }
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border-color);
+    opacity: 0.35;
+    margin: 2.2rem 0;
+}
+
+strong,
+b {
+    font-weight: var(--fw-bold);
+}
+
+blockquote {
+    margin: 1.4rem 0;
+    padding: 0.2rem 0 0.2rem 1.1rem;
+    border-left: 3px solid var(--accent-main);
+    color: var(--text-main);
+
+    p:last-child {
+        margin-bottom: 0;
+    }
+}
+
+// ==================================================
+// 2. HEADINGS & LINKS (CROSS-REFERENCES)
+// ==================================================
+h2,
+h3,
+h4 {
+    color: var(--text-main);
+    scroll-margin-top: 4.5rem; // Prevents anchor jump from sitting under top nav
+}
+
+h2 {
+    font-size: 1.65rem;
+    font-weight: var(--fw-medium);
+    margin-top: 2.2rem;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--border-color) 35%, transparent);
+}
+
+h3 {
+    font-size: 1.32rem;
+    font-weight: var(--fw-medium);
+    margin-top: 1.75rem;
+    margin-bottom: 0.7rem;
+}
+
+h4 {
+    font-size: 1.1rem;
+    font-weight: var(--fw-medium);
+    margin-top: 1.4rem;
+    margin-bottom: 0.55rem;
+}
+
+a {
+    color: var(--accent-main);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+
+    &:hover {
+        color: var(--accent-hover);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--accent-main);
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
+}
+
+// ==================================================
+// 3. FIGURES & TABLES
+// ==================================================
+figure,
+.figure {
+    margin: 1.75rem auto;
+    text-align: center;
+}
+
+figure img,
+.figure img,
+#quarto-document-content>img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 0.6rem auto;
+    // border-radius: 6px;
+}
+
+figcaption,
+.figure-caption {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+
+// Responsive wrapper + readable research tables
+.table-responsive,
+div.cell-output-display:has(table) {
+    overflow-x: auto;
+    margin: 1.6rem 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94rem;
+    line-height: 1.5;
+    margin: 1.6rem 0;
+
+    th {
+        padding: 0.65rem 0.75rem;
+        text-align: left;
+        font-weight: var(--fw-medium);
+        color: var(--text-main);
+        border-top: 2px solid var(--border-color);
+        border-bottom: 1.5px solid var(--border-color);
+    }
+
+    td {
+        padding: 0.55rem 0.75rem;
+        text-align: left;
+        vertical-align: top;
+        border: none;
+        border-bottom: 1px solid color-mix(in srgb, var(--border-color) 25%, transparent);
+    }
+
+    tbody tr:hover {
+        background-color: color-mix(in srgb, var(--accent-main) 6%, transparent);
+    }
+}
+
+// ==================================================
+// 4. CODE & CELL OUTPUTS
+// ==================================================
+code:not(.sourceCode) {
+    background-color: var(--inline-code-bg);
+    color: var(--inline-code-color);
+    padding: 0.15em 0.38em;
+    border-radius: 4px;
+    font-size: 0.86em;
+}
+
+pre:not(.sourceCode) code {
+    background-color: transparent;
+    color: inherit;
+    padding: 0;
+    font-size: var(--fs-code);
+    line-height: var(--lh-code);
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+// 1. Full-width wrapper flush with main text column
+div.sourceCode,
+div.cell>div.sourceCode,
+div.sourceCode:has(pre.numberSource) {
+    width: 100% !important;
+    margin: 1.2rem 0 !important;
+    padding: 0 !important;
+    background-color: transparent !important;
+    border: none !important;
+}
+
+// 2. Base code block styling
+pre,
+pre.sourceCode,
+div.sourceCode pre {
+    position: relative !important;
+    width: 100% !important;
+    margin: 0 !important;
+    background-color: var(--code-block-bg);
+    color: var(--code-block-text);
+    font-size: var(--fs-code);
+    line-height: var(--lh-code);
+    border-radius: 5px;
+    border: none;
+    padding: 2.4rem 1rem 1rem 1rem !important;
+    box-sizing: border-box;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+
+// 3. Numbered code blocks: reserve a scalable left gutter on <pre> itself
+div.sourceCode pre.numberSource,
+div.sourceCode pre.numberSource.code-with-copy {
+    padding-left: 3.6em !important;
+}
+
+// 4. Reset Quarto's code/span offsets and initialize a clean CSS line counter
+div.sourceCode pre.numberSource code,
+div.sourceCode pre.numberSource.code-with-copy code {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: var(--fs-code);
+    line-height: var(--lh-code);
+    counter-reset: custom-line-num;
+}
+
+div.sourceCode pre.numberSource code>span,
+div.sourceCode pre.numberSource.code-with-copy code>span {
+    display: inline !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: inherit;
+    line-height: var(--lh-code) !important;
+    counter-increment: custom-line-num;
+}
+
+// 5. Completely disable Pandoc/Quarto's clickable <a> line-number anchors
+div.sourceCode pre.numberSource code>span>a:first-child,
+div.sourceCode pre.numberSource.code-with-copy code>span>a:first-child {
+    display: none !important;
+}
+
+// 6. Render our own clean, non-clickable line numbers scaled with --fs-code
+div.sourceCode pre.numberSource code>span::before,
+div.sourceCode pre.numberSource.code-with-copy code>span::before {
+    content: counter(custom-line-num);
+    position: absolute;
+    left: 0.55em;
+    width: 2em;
+    text-align: right;
+    font-size: inherit;
+    line-height: var(--lh-code);
+    color: var(--text-muted);
+    pointer-events: none;
+    user-select: none;
+}
+
+// 7. Language badge ("R" / "SHELL" / "NEXUS") aligned with the line numbers
+div.sourceCode pre.numberSource::before,
+div.sourceCode pre.numberSource.code-with-copy::before {
+    left: 1rem !important;
+}
+
+pre:not([class*="language-"]):not([class*="r"]):not([class*="python"]):not([class*="bash"]):not([class*="sh"]):not([class*="sql"]):not([class*="yaml"]):not([class*="yml"]):not([class*="json"]):not([class*="html"]):not([class*="css"]):not([class*="scss"]):not([class*="js"]):not([class*="javascript"]):not([class*="md"]):not([class*="markdown"]):not([class*="nexus"]) {
+    padding-top: 1rem;
+}
+
+code.sourceCode,
+pre code {
+    color: inherit;
+    background-color: transparent;
+    font-size: var(--fs-code);
+    line-height: var(--lh-code);
+}
+
+pre:not([class*="language-"]):not([class*="r"]):not([class*="python"]):not([class*="bash"]):not([class*="sh"]):not([class*="sql"]):not([class*="yaml"]):not([class*="yml"]):not([class*="json"]):not([class*="html"]):not([class*="css"]):not([class*="scss"]):not([class*="js"]):not([class*="javascript"]):not([class*="md"]):not([class*="markdown"]):not([class*="nexus"]) {
+    padding-top: 1rem;
+}
+
+code.sourceCode,
+pre code {
+    color: inherit;
+    background-color: transparent;
+}
+
+pre::before,
+pre.sourceCode::before {
+    position: absolute;
+    top: 0.55rem;
+    left: 1rem;
+    font-size: 0.75rem;
+    font-weight: var(--fw-bold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+pre.r::before {
+    content: "R";
+}
+
+pre.python::before {
+    content: "Python";
+}
+
+pre.bash::before {
+    content: "Bash";
+}
+
+pre.sh::before {
+    content: "Shell";
+}
+
+pre.zsh::before {
+    content: "Zsh";
+}
+
+pre.nexus::before {
+    content: "Nexus";
+}
+
+pre.html::before {
+    content: "HTML";
+}
+
+pre.css::before {
+    content: "CSS";
+}
+
+pre.scss::before {
+    content: "SCSS";
+}
+
+pre.js::before,
+pre.javascript::before {
+    content: "JavaScript";
+}
+
+pre.sql::before {
+    content: "SQL";
+}
+
+pre.yaml::before,
+pre.yml::before {
+    content: "YAML";
+}
+
+pre.json::before {
+    content: "JSON";
+}
+
+pre.md::before,
+pre.markdown::before {
+    content: "Markdown";
+}
+
+.sourceCode span:not([class]) {
+    color: var(--code-block-text);
+}
+
+.cell .cell-output {
+    background-color: var(--cell-bg);
+    color: var(--text-main);
+    margin-bottom: 1.2rem;
+    padding: 0.85rem 1rem;
+    border-radius: 5px;
+
+    pre {
+        padding: 0.5rem 0;
+        margin: 0;
+        background-color: transparent;
+
+        &::before {
+            content: none;
+            display: none;
+        }
+    }
+
+    pre code,
+    code {
+        background-color: transparent;
+        color: var(--text-main);
+        padding: 0;
+        border-radius: 0;
+    }
+}
+
+// ==================================================
+// 5. NAVIGATION, SIDEBAR & TOC
+// ==================================================
+#quarto-header,
+.navbar {
+    --bs-navbar-color: var(--text-main);
+    --bs-navbar-hover-color: var(--accent-main);
+    --bs-navbar-active-color: var(--accent-main);
+    --bs-navbar-brand-color: var(--text-main);
+    --bs-navbar-brand-hover-color: var(--accent-main);
+
+    background-color: var(--bg-body);
+    font-weight: var(--fw-medium);
+    font-size: var(--fs-nav);
+    color: var(--text-main);
+
+    a,
+    button,
+    .nav-link,
+    .navbar-brand,
+    .dropdown-toggle,
+    .quarto-navbar-tools,
+    .quarto-navbar-tools a,
+    .quarto-navbar-tools button,
+    .quarto-navbar-tools i,
+    .quarto-navbar-tools svg,
+    .quarto-color-scheme-toggle,
+    .quarto-color-scheme-toggle i,
+    .quarto-color-scheme-toggle svg,
+    .aa-DetachedSearchButton,
+    .aa-DetachedSearchButtonIcon,
+    .aa-DetachedSearchButtonIcon svg {
+        color: var(--text-main);
+        fill: currentColor;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--accent-main);
+        }
+    }
+
+    .nav-link.active {
+        color: var(--accent-main);
+    }
+    li {
+        margin-bottom: 0;
+    }
+}
+
+// Search button & SVG icon (even when #quarto-search is outside .navbar)
+#quarto-search {
+    .aa-DetachedSearchButton {
+        color: var(--text-main) !important;
+
+        &:hover,
+        &:focus-visible {
+            color: var(--accent-main) !important;
+        }
+    }
+
+    .aa-DetachedSearchButtonIcon,
+    .aa-SubmitIcon,
+    svg {
+        color: var(--text-main) !important;
+        fill: currentColor !important;
+    }
+}
+
+a.quarto-color-scheme-toggle,
+a.quarto-color-scheme-toggle.alternate,
+.quarto-navigation-tool.quarto-color-scheme-toggle,
+.quarto-color-scheme-toggle i,
+.quarto-color-scheme-toggle i::before {
+    color: var(--text-main) !important;
+}
+
+a.quarto-color-scheme-toggle:hover,
+a.quarto-color-scheme-toggle:hover i,
+a.quarto-color-scheme-toggle:hover i::before,
+a.quarto-color-scheme-toggle:focus-visible,
+a.quarto-color-scheme-toggle:focus-visible i,
+a.quarto-color-scheme-toggle:focus-visible i::before {
+    color: var(--accent-main) !important;
+}
+
+.dropdown-menu {
+    background-color: var(--bg-dropdown);
+    border: 1px solid color-mix(in srgb, var(--border-color) 30%, transparent);
+
+    .dropdown-item {
+        padding: 0.45rem 1rem;
+        font-weight: var(--fw-regular);
+        font-size: 0.95rem;
+        color: var(--text-main);
+
+        &:hover,
+        &:focus-visible {
+            background-color: var(--accent-main);
+            color: #{$white-abs};
+
+            .dropdown-text {
+                color: #{$white-abs};
+            }
+        }
+    }
+}
+
+#quarto-margin-sidebar {
+
+    >ul,
+    >nav>ul {
+        padding-left: 0;
+        margin: 0;
+        list-style: none;
+        border-left: 1px solid color-mix(in srgb, var(--text-muted) 40%, transparent);
+    }
+
+    ul,
+    ol {
+        padding-left: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    li {
+        line-height: 1.45;
+        font-size: 0.88rem;
+        font-weight: var(--fw-light);
+        margin-bottom: 0;
+
+        >p {
+            margin: 0;
+        }
+    }
+
+    .nav-link {
+        display: block;
+        padding: 0.28rem 0 0.28rem 0.65rem;
+        font-weight: var(--fw-light);
+        border-left: none;
+        border-radius: 0;
+
+        &.active,
+        &:hover:not(.active) {
+            color: var(--accent-main);
+            font-weight: var(--fw-regular);
+        }
+    }
+
+    // Indent nested heading text while keeping the border line straight
+    ul ul .nav-link {
+        padding-left: 1.35rem;
+    }
+
+    ul ul ul .nav-link {
+        padding-left: 2.05rem;
+    }
+}
+
+.aa-Form {
+    border: 1px solid var(--text-muted);
+
+    &:focus-within {
+        border-color: var(--accent-main);
+        box-shadow: 0 0 0 1px var(--accent-main);
+    }
+}
+
+.nav-footer,
+.nav-footer p,
+.nav-footer a,
+.nav-footer .nav-footer-left,
+.nav-footer .nav-footer-right {
+    font-size: 0.85rem; // Adjust (e.g., 0.8rem–0.9rem) to taste
+}
+
+// ==================================================
+// 6. CALLOUTS, TABS & LISTINGS
+// ==================================================
+.mini {
+    margin: 1.25rem 0;
+    padding: 0.6rem 0.9rem;
+    border-left: 4px solid var(--accent-main);
+    border-radius: 0 4px 4px 0;
+    background-color: var(--cell-bg);
+}
+
+.abstract-callout {
+    margin: 1.5rem 0;
+    padding: 0.9rem 1.1rem;
+    border: 1.5px solid var(--border-color);
+    border-left: 4px solid var(--accent-main);
+    border-radius: 5px;
+    font-size: 1.05rem;
+    font-weight: var(--fw-medium);
+}
+
+.abstract-callout-container {
+    font-size: 0.96rem;
+    font-weight: var(--fw-body);
+}
+
+.disclaimer {
+    margin: 1.25rem 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--border-color) 40%, transparent);
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.theorem-title {
+    font-family: var(--font-serif);
+    font-weight: var(--fw-medium);
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.theorem-container {
+    font-style: italic;
+}
+
+.callout-body {
+    margin-top: 0.65rem;
+}
+
+div.listing-category {
+    border: 1px solid var(--text-muted);
+    color: var(--text-main);
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--accent-main);
+        color: var(--white-abs);
+        border-color: var(--accent-main);
+    }
+}
+
+.panel-tabset {
+    [role="tab"] {
+        color: var(--text-muted);
+        border: none;
+
+        &:hover:not([aria-selected="true"]),
+        &[aria-selected="true"] {
+            color: var(--accent-main);
+        }
+    }
+
+    .nav-tabs {
+        border-bottom: 1px solid color-mix(in srgb, var(--border-color) 25%, transparent);
+
+        .nav-link.active {
+            border: 1px solid var(--border-color);
+            border-bottom-color: transparent;
+            color: var(--text-main);
+            background-color: var(--bg-body);
+        }
+    }
+}
+
+// ==================================================
+// 7. ROULETTE MODULE
+// ==================================================
+.roulette-container {
+    width: 100%;
+    color: var(--roulette-text);
+    margin: 2rem 0;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.roulette-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+}
+
+.roulette-main-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity var(--r-fade-speed) ease-in-out;
+    z-index: 1;
+
+    &.visible {
+        opacity: 1;
+        z-index: 2;
+    }
+}
+
+.roulette-thumbnails {
+    height: var(--r-thumb-height);
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    padding: 16px 0 16px 12px;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    mask-image: linear-gradient(to right,
+            rgba(0, 0, 0, 0.3) 0%,
+            black var(--r-thumb-peek),
+            black 90%,
+            transparent 100%);
+    -webkit-mask-image: linear-gradient(to right,
+            rgba(0, 0, 0, 0.3) 0%,
+            black var(--r-thumb-peek),
+            black 90%,
+            transparent 100%);
+
+    &:active {
+        cursor: grabbing;
+    }
+}
+
+.r-track {
+    display: flex;
+    height: 100%;
+    gap: 10px;
+    will-change: transform;
+    transition: transform var(--r-transition-speed) cubic-bezier(0.25, 1, 0.5, 1);
+    align-items: center;
+}
+
+.r-thumb {
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+    opacity: 0.55;
+    cursor: pointer;
+    transition: opacity 0.25s ease;
+    border-radius: 3px;
+    flex-shrink: 0;
+    -webkit-user-drag: none;
+
+    &:hover,
+    &.active {
+        opacity: 1;
+    }
+}
+
+.roulette-caption {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9rem;
+    opacity: 0.85;
+    min-height: 2.5em;
+    display: flex;
+    align-items: center;
+}
+
+.quarto-title-meta-author {
+    display: grid !important;
+    grid-template-columns: 30% 70% !important;
+}

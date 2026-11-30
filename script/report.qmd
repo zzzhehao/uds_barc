@@ -1,0 +1,133 @@
+---
+title: "Generating Standalone and Combined Interactive Barcoding Reports"
+# vignette: >
+#   %\VignetteIndexEntry{Generating Standalone and Combined Interactive Barcoding Reports}
+#   %\VignetteEngine{quarto::html}
+#   %\VignetteEncoding{UTF-8}
+execute: 
+  eval: false
+---
+
+## Overview
+
+`zbarc` uses Quarto to render rich, interactive HTML reports built with `reactable` and `htmltools`. You can generate:
+
+1. **Single-modality reports** via `render_report()` for NCBI BLAST, BOLD ID, genetic distance, or local BLAST results.
+2. **Multi-tab combined barcoding reports** via `render_report_barcode()` that integrate BOLD, NCBI BLAST, sequence alignments, specimen metadata, and pluggable S7 report extensions (`extra_report_spec()`).
+
+```{r setup}
+library(zbarc)
+```
+
+## 1. Single-Modality Reports with `render_report()`
+
+`render_report()` supports four built-in report types (`"ncbi"`, `"bold"`, `"distance"`, and `"local_blast"`).
+
+```{r single-reports}
+# 1. Local BLAST report from a saved .rds run bundle
+render_report(
+  input = "results/carabidae_local_blast.rds",
+  output_file = "reports/local_blast_summary.html",
+  report_type = "local_blast",
+  description = "Carabidae COI Local Reference Search",
+  standalone = TRUE
+)
+
+# 2. Genetic distance report (validates that input FASTA sequences are aligned)
+render_report(
+  input = "data/aligned_coi.fasta",
+  output_file = "reports/genetic_distance.html",
+  report_type = "distance",
+  description = "Pairwise Distance & NJ Diagnostics"
+)
+```
+
+> **Tip:** Set `standalone = FALSE` during iterative development to skip base64 asset embedding and write supporting assets to `<output_stem>_files/` for faster rendering.
+
+## 2. Combined Barcoding Reports with `render_report_barcode()`
+
+`render_report_barcode()` synthesizes multiple evidence streams into a unified HTML dashboard featuring an **Overview & Metadata** table alongside dedicated analytical tabs.
+
+### Controlling Overview Table Filtering via Metadata Types
+
+When supplying `metadata` and `key_col` (an unquoted column name matching sequence IDs), R column classes determine interactive filter behavior in the **Overview & Metadata** tab:
+
+- **`numeric` / `integer`**: Continuous range filtering (e.g., `10 - 25`, `>= 15`).
+- **`factor`**: Discrete exact-match dropdown/multi-select filtering (e.g., `Site I, Site VII`). Avoid commas inside factor levels.
+- **`character`**: Standard substring text search.
+
+```{r combined-report}
+specimen_meta <- data.frame(
+  sample_id = c("SPEC_001", "SPEC_002", "SPEC_003"),
+  site = factor(c("Site I", "Site II", "Site I")),
+  elevation_m = c(420, 890, 435),
+  collector = c("A. Meyer", "B. Schulz", "A. Meyer"),
+  stringsAsFactors = FALSE
+)
+
+render_report_barcode(
+  bold_jsonl = "results/bold_id_results.jsonl",
+  blast_json = "results/ncbi_blast_results.json",
+  fasta = "data/query_sequences.fasta",
+  metadata = specimen_meta,
+  key_col = sample_id,
+  aligned = FALSE, # Automatically aligns `fasta` via MAFFT before rendering
+  output_file = "reports/combined_barcoding_report.html",
+  description = "2026 Regional Arthropod Barcoding Run"
+)
+```
+
+## 3. Extending Combined Reports with `extra_report_spec()`
+
+The `extra_reports` argument in `render_report_barcode()` accepts one or more `barcoding_extra_report` S7 objects created by `extra_report_spec()`. This lets you attach extra tabs and merge summary columns into the main **Overview & Metadata** table via `col_key` and `col_overview`.
+
+### Attaching a Local BLAST Run Directly
+
+`blast_local()` can return a pre-configured `barcoding_extra_report` object directly when `as_report_spec = TRUE`, using the built-in `"local_blast"` Quarto template preset (`_local_blast_data.qmd` and `_local_blast_ui.qmd`) and merging top-hit summary columns into the Overview table:
+
+```{r local-blast-extra}
+local_blast_tab <- blast_local(
+  query = "data/query_sequences.fasta",
+  db_path = "blast_dbs/eu_carabidae_coi/eu_carabidae_coi",
+  as_report_spec = TRUE,
+  report_title = "Local Reference DB (Carabidae)"
+)
+```
+
+### Adding Custom Data Tables or Custom `.qmd` Templates
+
+You can also create custom tabs either from a `data.frame` alone (rendered automatically as a searchable `reactable` table) or by providing custom `.qmd` partial templates:
+
+```{r custom-extra}
+# Option A: Quick data-only tab that also contributes a column to Overview
+qc_df <- data.frame(
+  sample_id = c("SPEC_001", "SPEC_002", "SPEC_003"),
+  trace_quality = factor(c("High", "Medium", "High")),
+  mean_phred = c(48.2, 34.5, 51.0)
+)
+
+qc_tab <- extra_report_spec(
+  title = "Sanger Trace QC",
+  data = qc_df,
+  col_key = "sample_id",
+  col_overview = c("trace_quality", "mean_phred")
+)
+
+# Option B: Custom Quarto template tab with arbitrary input payload
+custom_qmd_tab <- extra_report_spec(
+  title = "BIN Discordance Audit",
+  template = c("templates/_audit_data.qmd", "templates/_audit_ui.qmd"),
+  input = "results/bin_audit.rds"
+)
+
+# Combine everything into one report
+render_report_barcode(
+  fasta = "data/query_sequences.fasta",
+  metadata = specimen_meta,
+  key_col = sample_id,
+  aligned = TRUE,
+  extra_reports = list(local_blast_tab, qc_tab, custom_qmd_tab),
+  output_file = "reports/full_integrated_report.html",
+  description = "Integrated Multi-Source Barcoding Report"
+)
+```

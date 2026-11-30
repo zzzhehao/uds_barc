@@ -1,0 +1,31 @@
+---
+format: 
+  html: 
+    code-line-numbers: true
+execute: 
+  eval: false
+---
+
+# Maximum Likelihood (ML) Tree
+
+While distance-based methods (like Neighbor-Joining, UPGMA, etc.) compress all sequence information into a single pairwise dissimilarity values, **Maximum Likelihood (ML)** is a character-based statistical approach. Instead of reducing sequences to distances, it evaluates the alignment site by site to find the evolutionary tree that best explains the observed sequence alignment. 
+
+## Likelihood ...?
+
+In school, we learned a lot about **probability**. With probability, we start with a known belief (model, rule) and predict how likely a future outcome is. For example, suppose we (somehow) know for a fact that a passing rain cloud drops rain on 70% of the ground it covers. Using this belief (model), we can calculate the probability of our specific yard getting wet when the cloud passes over. So when we are talking about probability, we have a fixed model, and is predicting the chance of observing a specific data.
+
+**Likelihood**, on the other hand, flips what is fixed and what is unknown. Likelihoods holds observed data fixed and tests different models by asking, "If the model were true, how likely is it that it would have produced the exact data we observed?" For example, we experienced 10 days with thick, dark clouds and 7 of them rained (data). Now we have a belief (model), says that when we see thick, dark clouds, there's 70% chance it's going to rain. Under this model, getting 7 rainy days out of 10 thick-cloudy day is very likely (high likelihood). If there's now another belief says that there's only 10% chance that thick-dark clouds rains, it's still possible to get the same data (7 rainy days out of 10 thick-cloudy day), but it's much unlikely (low likelihood). 
+
+In real science, here particularly in evolutionary analysis, we don't know the true evolutionary model or tree beforehand. We only have the observed **data** (the sequence alignment). Likelihood holds our observed data fixed and tests different candidate models (trees and substitution parameters), asking: *"If this tree / model were true, how likely is it that it would have produced the sequence alignment we have?"* **Maximum likelihood** method finds the best tree, or model, by searching for the tree / model which produces the highest likelihood.  
+
+## How It Works
+
+1. **Assumes an Evolutionary Model:** You specify a substitution model (such as K2P, HKY85, or GTR) that defines the probabilities of different base changes and accounts for base frequencies and rate variation across sites (e.g., `+G` for Gamma-distributed rates or `+I` for invariant sites).
+2. **Calculates Likelihood:** Given a proposed tree topology, branch lengths, and the substitution model, the algorithm calculates the probability (likelihood) of observing your exact sequence alignment at every single site, then multiplies (or sums log-likelihoods) across all sites.
+3. **Searches Tree Space:** Because evaluating every possible tree is computationally impossible for more than a few sequences, ML uses heuristic search algorithms to rearrange branches, optimize branch lengths, and climb toward the tree with the highest overall likelihood score.
+4. **Calculates Support Metrics:** Because ML returns only a single "best" tree, branch support methods are almost always added to measure how strongly the data supports each split. Most commonly the **UFBoot** (Ultrafast Bootstrap) and **SH-aLRT**.
+
+## Trade-offs
+
+* **Computationally Intensive:** Searching through candidate topologies and optimizing branch lengths takes significantly longer than calculating a distance matrix, especially for large datasets. An exhaustive search guarantees finding the single best tree, but tree space grows super-exponentially as the number of sequences increases—just **13 sequences** already produce over **13.7 billion** possible unrooted trees. Consequently, all modern ML implementations rely on smart heuristic algorithms to search for the best proxy.
+* **Model Sensitivity:** Because ML relies heavily on explicit probability models, choosing a poorly fitting substitution model can bias branch lengths or topology (such as causing long-branch attraction).
