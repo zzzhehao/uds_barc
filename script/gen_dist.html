@@ -168,10 +168,12 @@ window.Quarto = {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#genetic-distance-in-r" id="toc-genetic-distance-in-r" class="nav-link active" data-scroll-target="#genetic-distance-in-r">Genetic distance in R</a>
+  <li><a href="#genetic-distance" id="toc-genetic-distance" class="nav-link active" data-scroll-target="#genetic-distance">Genetic distance</a>
   <ul class="collapse">
   <li><a href="#common-distance-methods-in-dna-barcoding" id="toc-common-distance-methods-in-dna-barcoding" class="nav-link" data-scroll-target="#common-distance-methods-in-dna-barcoding">Common Distance Methods (in DNA barcoding)</a></li>
-  <li><a href="#dealing-with-genetic-distance-in-r" id="toc-dealing-with-genetic-distance-in-r" class="nav-link" data-scroll-target="#dealing-with-genetic-distance-in-r">Dealing with Genetic Distance in R</a></li>
+  </ul></li>
+  <li><a href="#genetic-distance-in-r" id="toc-genetic-distance-in-r" class="nav-link" data-scroll-target="#genetic-distance-in-r">Genetic Distance in R</a>
+  <ul class="collapse">
   <li><a href="#distance-based-methods" id="toc-distance-based-methods" class="nav-link" data-scroll-target="#distance-based-methods">Distance-based Methods</a></li>
   </ul></li>
   </ul>
@@ -214,8 +216,8 @@ window.Quarto = {
 </header>
 
 
-<section id="genetic-distance-in-r" class="level1 page-columns page-full">
-<h1>Genetic distance in R</h1>
+<section id="genetic-distance" class="level1">
+<h1>Genetic distance</h1>
 <p>Genetic distance is one of the easiest ways to quantify relationships between sequences. “Distance” is a common concept in multivariate analysis to quantify similarity, by looking at the dissimilarity. Genetic distance is hence, the dissimilarity among sequences.</p>
 <p>There are different methods for calculating the distances, but most of them require a sequence alignment, so we can compare the different bases on the same site. The most widely used distance type is the <strong>uncorrected <em>p</em>-distance</strong>. It calculates the <strong>proportion of the base mismatches</strong> across the compared aligned sites.</p>
 <section id="common-distance-methods-in-dna-barcoding" class="level2">
@@ -252,8 +254,9 @@ window.Quarto = {
 </ul></li>
 </ul>
 </section>
-<section id="dealing-with-genetic-distance-in-r" class="level2 page-columns page-full">
-<h2 class="anchored" data-anchor-id="dealing-with-genetic-distance-in-r">Dealing with Genetic Distance in R</h2>
+</section>
+<section id="genetic-distance-in-r" class="level1 page-columns page-full">
+<h1>Genetic Distance in R</h1>
 <p>In multivariate analysis, distances are almost always discussed in a pairwise context, and the same is true in DNA barcoding. Therefore, we always calculate <strong>pairwise</strong> genetic distances: for <span class="math inline">\(n\)</span> sequences, this results in a pairwise genetic distance matrix with dimensions <span class="math inline">\(n \times n\)</span>. The matrix is symmetric for almost all standard distance formulas, and the diagonal values are 0 (representing self-comparison).</p>
 <p>Calculating the distance is outmostly simple in R, it’s really just one line.</p>
 <p>Three lines, if you also count loading the package and import the alignment.</p>
@@ -415,7 +418,6 @@ window.Quarto = {
 </div>
 </div>
 </div>
-</section>
 <section id="distance-based-methods" class="level2">
 <h2 class="anchored" data-anchor-id="distance-based-methods">Distance-based Methods</h2>
 <p>Calculating a distance matrix is almost never the final step of an analysis. Many barcoding and evolutionary analyses build upon a genetic distance matrix rather than the raw sequences themselves. These methods have the advantage of being fast and computationally lightweight, making them ideal for exploratory purposes. However, the disadvantage is also clear: evolutionary signals are masked, reduced, or completely lost when sequences are compressed into distances. This is why non-distance-based methods (such as Maximum Likelihood) should also be included to validate results produced by distance-based analyses.</p>
