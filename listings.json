@@ -3,7 +3,9 @@
     "listing": "/index.html",
     "items": [
       "/script/alignment.html",
+      "/script/bayes.html",
       "/script/gen_dist.html",
+      "/script/hapnet.html",
       "/script/ml.html"
     ]
   }
