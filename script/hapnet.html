@@ -171,6 +171,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Required Softwares
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><a href="https://iqtree.github.io">IQ-TREE local excutable</a></li>
+<li>R package <code>{zbarc}</code>: <code>devtools::install_github("git@github.com:zzzhehao/zbarc.git")</code></li>
+<li>R package <code>{hapnetviz}</code>: <code>devtools::install_github("git@github.com:zzzhehao/hapnetviz.git")</code></li>
+</ul>
+</div>
+</div>
+</div>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a>aln <span class="ot">&lt;-</span> Biostrings<span class="sc">::</span><span class="fu">readDNAStringSet</span>(<span class="st">"demo/data/sequence/alignment/combined_mafft.fasta"</span>)</span>
 <span id="cb1-2"><a href="#cb1-2"></a>metadata <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"demo/data/metadata/actcp_hapnet.rds"</span>)</span>
