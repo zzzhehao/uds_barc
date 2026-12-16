@@ -131,8 +131,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#calculating-the-network" id="toc-calculating-the-network" class="nav-link active" data-scroll-target="#calculating-the-network">Calculating the Network</a></li>
+  <li><a href="#visualizing-the-network" id="toc-visualizing-the-network" class="nav-link" data-scroll-target="#visualizing-the-network">Visualizing the Network</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -171,8 +178,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Outdated
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This page has been moved to a <a href="https://zzzhehao.github.io/post/research/uds_barc/hapnet.html">new place</a> and kept updated there.</p>
+</div>
+</div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -181,7 +201,7 @@ Required Softwares
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ul>
 <li><a href="https://iqtree.github.io">IQ-TREE local excutable</a></li>
@@ -191,32 +211,65 @@ Required Softwares
 </div>
 </div>
 </div>
+<section id="calculating-the-network" class="level2">
+<h2 class="anchored" data-anchor-id="calculating-the-network">Calculating the Network</h2>
+<p>As we are leveraging the package <code>geneHapR</code>, we are half-entering the Bioconductor ecosystem. That’s why we will use <code>Biostrings</code> to import the alignment into <code>DNAStringSet</code> class, instead of using <code>ape</code>.</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a>aln <span class="ot">&lt;-</span> Biostrings<span class="sc">::</span><span class="fu">readDNAStringSet</span>(<span class="st">"demo/data/sequence/alignment/combined_mafft.fasta"</span>)</span>
-<span id="cb1-2"><a href="#cb1-2"></a>metadata <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"demo/data/metadata/actcp_hapnet.rds"</span>)</span>
-<span id="cb1-3"><a href="#cb1-3"></a></span>
-<span id="cb1-4"><a href="#cb1-4"></a>hapnet_obj <span class="ot">&lt;-</span> zbarc<span class="sc">::</span><span class="fu">prepare_hapnet</span>(aln, metadata, <span class="st">"location"</span>)</span>
-<span id="cb1-5"><a href="#cb1-5"></a></span>
-<span id="cb1-6"><a href="#cb1-6"></a>hapnetviz<span class="sc">::</span><span class="fu">export_haplo_network</span>(</span>
-<span id="cb1-7"><a href="#cb1-7"></a>    hapnet_obj, </span>
-<span id="cb1-8"><a href="#cb1-8"></a>    <span class="at">filename_prefix =</span> <span class="st">"COI_haplotype_network"</span>, </span>
-<span id="cb1-9"><a href="#cb1-9"></a>    <span class="at">output_dir =</span> <span class="st">"demo/analyses/hapnet/actcp/"</span>,</span>
-<span id="cb1-10"><a href="#cb1-10"></a>    <span class="at">ext =</span> <span class="st">"png"</span>,</span>
-<span id="cb1-11"><a href="#cb1-11"></a>    <span class="co"># group_vars = attr(hapnet_obj, "group_vars"),</span></span>
-<span id="cb1-12"><a href="#cb1-12"></a>    <span class="at">legend_title =</span> <span class="st">"Locations"</span>, </span>
-<span id="cb1-13"><a href="#cb1-13"></a>    <span class="at">plot_args =</span> <span class="fu">list</span>(</span>
-<span id="cb1-14"><a href="#cb1-14"></a>        <span class="at">mutation_steps =</span> <span class="st">"step"</span>, </span>
-<span id="cb1-15"><a href="#cb1-15"></a>        <span class="at">theme_mode =</span> <span class="st">"lightts"</span>, </span>
-<span id="cb1-16"><a href="#cb1-16"></a>        <span class="at">scale_factor =</span> <span class="fl">0.1</span>, </span>
-<span id="cb1-17"><a href="#cb1-17"></a>        <span class="at">aspect_ratio =</span> <span class="fl">0.5</span>, </span>
-<span id="cb1-18"><a href="#cb1-18"></a>        <span class="at">max_layout_iters =</span> <span class="dv">5000</span>, </span>
-<span id="cb1-19"><a href="#cb1-19"></a>        <span class="co"># seed = 66405,</span></span>
-<span id="cb1-20"><a href="#cb1-20"></a>        <span class="at">explore_n =</span> <span class="dv">5</span>, </span>
-<span id="cb1-21"><a href="#cb1-21"></a>        <span class="at">text_size_pt =</span> <span class="dv">10</span>)</span>
-<span id="cb1-22"><a href="#cb1-22"></a>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1"></a>aln <span class="ot">&lt;-</span> Biostrings<span class="sc">::</span><span class="fu">readDNAStringSet</span>(<span class="st">"demo/data/sequence/alignment/combined_mafft.fasta"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>We will need some reference metadata to make our haplotype network colorful and displaying the variable we want to expect. Such as the collected location, so we can see how the haplotypes are shared across sites. One very important thing is that the metadata should be in <code>data.frame</code> class and has the sequence name in its row name. <code>tibble::column_to_rownames()</code> can assist that if you have your sequence name in a column.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1"></a>metadata <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"demo/data/metadata/actcp_hapnet.rds"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2"></a>metadata</span>
+<span id="cb2-3"><a href="#cb2-3"></a><span class="fu">rownames</span>(metadata)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The steps of calculating haplotypes, identifying it, and constructing a network structure based on the haplotypes are taken over by the wrapper function in my package: <code>zbarc::prepare_hapnet()</code>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1"></a>hapnet_obj <span class="ot">&lt;-</span> zbarc<span class="sc">::</span><span class="fu">prepare_hapnet</span>(aln, metadata, <span class="st">"location"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The returned object is a <code>tbl_graph</code> class representing the network. You can visualize it in anyway that works for normal graph visulization in <code>tbl_graph</code> ecosystem, or use the specialized visualization package from me: <code>hapnetviz</code>.</p>
+</section>
+<section id="visualizing-the-network" class="level2">
+<h2 class="anchored" data-anchor-id="visualizing-the-network">Visualizing the Network</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1"></a><span class="co"># exploring</span></span>
+<span id="cb4-2"><a href="#cb4-2"></a>hapnetviz<span class="sc">::</span><span class="fu">export_haplo_network</span>(</span>
+<span id="cb4-3"><a href="#cb4-3"></a>    hapnet_obj, </span>
+<span id="cb4-4"><a href="#cb4-4"></a>    <span class="at">filename_prefix =</span> <span class="st">"COI_haplotype_network"</span>, </span>
+<span id="cb4-5"><a href="#cb4-5"></a>    <span class="at">output_dir =</span> <span class="st">"demo/analyses/hapnet/actcp/"</span>,</span>
+<span id="cb4-6"><a href="#cb4-6"></a>    <span class="at">ext =</span> <span class="st">"png"</span>,</span>
+<span id="cb4-7"><a href="#cb4-7"></a>    <span class="at">legend_title =</span> <span class="st">"Locations"</span>, </span>
+<span id="cb4-8"><a href="#cb4-8"></a>    <span class="at">plot_args =</span> <span class="fu">list</span>(</span>
+<span id="cb4-9"><a href="#cb4-9"></a>        <span class="at">mutation_steps =</span> <span class="st">"step"</span>, </span>
+<span id="cb4-10"><a href="#cb4-10"></a>        <span class="at">theme_mode =</span> <span class="st">"lightts"</span>, </span>
+<span id="cb4-11"><a href="#cb4-11"></a>        <span class="at">scale_factor =</span> <span class="fl">0.1</span>, </span>
+<span id="cb4-12"><a href="#cb4-12"></a>        <span class="at">aspect_ratio =</span> <span class="fl">0.5</span>, </span>
+<span id="cb4-13"><a href="#cb4-13"></a>        <span class="at">max_layout_iters =</span> <span class="dv">5000</span>, </span>
+<span id="cb4-14"><a href="#cb4-14"></a>        <span class="at">explore_n =</span> <span class="dv">5</span>, </span>
+<span id="cb4-15"><a href="#cb4-15"></a>        <span class="at">text_size_pt =</span> <span class="dv">10</span>)</span>
+<span id="cb4-16"><a href="#cb4-16"></a>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1"></a><span class="co"># fixed seed</span></span>
+<span id="cb5-2"><a href="#cb5-2"></a>hapnetviz<span class="sc">::</span><span class="fu">export_haplo_network</span>(</span>
+<span id="cb5-3"><a href="#cb5-3"></a>    hapnet_obj, </span>
+<span id="cb5-4"><a href="#cb5-4"></a>    <span class="at">filename_prefix =</span> <span class="st">"COI_haplotype_network"</span>, </span>
+<span id="cb5-5"><a href="#cb5-5"></a>    <span class="at">output_dir =</span> <span class="st">"demo/analyses/hapnet/actcp/"</span>,</span>
+<span id="cb5-6"><a href="#cb5-6"></a>    <span class="at">ext =</span> <span class="st">"png"</span>,</span>
+<span id="cb5-7"><a href="#cb5-7"></a>    <span class="at">legend_title =</span> <span class="st">"Locations"</span>, </span>
+<span id="cb5-8"><a href="#cb5-8"></a>    <span class="at">plot_args =</span> <span class="fu">list</span>(</span>
+<span id="cb5-9"><a href="#cb5-9"></a>        <span class="at">mutation_steps =</span> <span class="st">"step"</span>, </span>
+<span id="cb5-10"><a href="#cb5-10"></a>        <span class="at">theme_mode =</span> <span class="st">"lightts"</span>, </span>
+<span id="cb5-11"><a href="#cb5-11"></a>        <span class="at">scale_factor =</span> <span class="fl">0.1</span>, </span>
+<span id="cb5-12"><a href="#cb5-12"></a>        <span class="at">aspect_ratio =</span> <span class="fl">0.5</span>, </span>
+<span id="cb5-13"><a href="#cb5-13"></a>        <span class="at">max_layout_iters =</span> <span class="dv">5000</span>, </span>
+<span id="cb5-14"><a href="#cb5-14"></a>        <span class="at">seed =</span> <span class="dv">66405</span>,</span>
+<span id="cb5-15"><a href="#cb5-15"></a>        <span class="at">text_size_pt =</span> <span class="dv">10</span>)</span>
+<span id="cb5-16"><a href="#cb5-16"></a>) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

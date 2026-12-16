@@ -216,6 +216,19 @@ window.Quarto = {
 </header>
 
 
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Outdated
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This page has been moved to a <a href="https://zzzhehao.github.io/post/research/uds_barc/gen_dist.html">new place</a> and kept updated there.</p>
+</div>
+</div>
 <section id="genetic-distance" class="level1">
 <h1>Genetic distance</h1>
 <p>Genetic distance is one of the easiest ways to quantify relationships between sequences. “Distance” is a common concept in multivariate analysis to quantify similarity, by looking at the dissimilarity. Genetic distance is hence, the dissimilarity among sequences.</p>
@@ -269,7 +282,7 @@ window.Quarto = {
 <span id="cb1-6"><a href="#cb1-6"></a><span class="co"># calculate distance</span></span>
 <span id="cb1-7"><a href="#cb1-7"></a>dist_p <span class="ot">&lt;-</span> <span class="fu">dist.dna</span>(contig, <span class="at">model =</span> <span class="st">"raw"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Done. <code>dist_p</code> is now a <code>dist</code> class (base R) storing the pairwise distance matrix. As you see with <code>?dist.dna</code>, there are different models to choose from, respecting different distance methods mentioned above. Have a look around, how would we calculate a K2P distance method?</p>
+<p>Done. <code>dist_p</code> is now a <code>dist</code> class (base R) storing the pairwise distance matrix. As you see in <code>?dist.dna</code>, there are different models to choose from, respecting different distance methods mentioned above. Have a look around, how would we calculate a K2P distance method?</p>
 <p>With the distance matrix produced, we can do literally WHATEVER we want. We can draw a histogram first to see how they distribute:</p>
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1"></a><span class="fu">hist</span>(dist_p)</span>
 <span id="cb2-2"><a href="#cb2-2"></a><span class="co"># or with ggplot:</span></span>
